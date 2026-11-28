@@ -27,3 +27,5 @@ jobs:
         run: python verify_geometry.py
       - name: Verify manufacturing solids, seam refinements and material partitioning
         run: python -m unittest verify_manufacturing verify_refinements -v
+      - name: Verify V3 eyelet and module connection matrix
+        run: python verify_connections_v3.py

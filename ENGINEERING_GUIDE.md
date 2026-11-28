@@ -288,3 +288,7 @@ API names and schemas were checked against these published references. This does
 ## Manufacturing refinements
 
 See [MANUFACTURING.md](MANUFACTURING.md) for the Generation Mode material/modifier overrides, thin full-crease ribbons, horizontal normal-axis hole rows, and all dovetail controls. That reference also explains nonparallel tapered seam rows, raised rail supports and the unverified physical assembly path. Existing parameter IDs and the user-supplied **Codex Kresling V2** display name are retained.
+
+## V3 joint and reference controls
+
+See [V3_CONNECTIONS.md](V3_CONNECTIONS.md) for all new/revised eyelet, loop-joint, module-splice, datum and color controls, the supplied-source compatibility notes, exact independent test cases and explicit Onshape/physical acceptance work. The feature display name is now the supplied **Codex Kresling V3**.

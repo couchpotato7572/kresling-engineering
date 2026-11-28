@@ -9,10 +9,14 @@ A parametric FeatureScript generator for folded Kresling design states and match
 1. Open [kreslingEngineering.fs](kreslingEngineering.fs) and copy the **entire file**.
 2. Create a Feature Studio in your Onshape document.
 3. Click inside its code editor, select all starter text, and replace it with the copied source. The single `FeatureScript 2144;` header must be on line 1.
-4. Click **Commit**, then add **Codex Kresling V2** to a Part Studio through the custom-feature menu.
+4. Click **Commit**, then add **Codex Kresling V3** to a Part Studio through the custom-feature menu.
 5. Choose **Folded solid** or **Printable net**. Keep all other settings identical when generating a matching pair.
 
 Start with the defaults: six sides, 60 mm circumdiameter, one 30 mm cell, 75° twist, 1.2 mm panels, and 0.4 mm hinge webs.
+
+## V3 connection update
+
+See [V3 connection revision](V3_CONNECTIONS.md) for the multi-eyelet fix, automatic/manual spacing, continuous local dovetail insertion checks, same-material module splices, named native reference entities and the supplied color controls. The complete source retains the existing generator. Onshape recompilation and physical testing remain pending.
 
 ## Features
 
@@ -47,6 +51,7 @@ python -m venv .venv
 .venv/bin/python check_featurescript_source.py
 .venv/bin/python verify_geometry.py
 .venv/bin/python -m unittest verify_manufacturing verify_refinements -v
+.venv/bin/python verify_connections_v3.py
 .venv/bin/python make_preview.py
 ```
 

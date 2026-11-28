@@ -83,7 +83,7 @@ No claim is made that a valid mesh proves a valid Onshape B-rep, a printable hin
 7. Change side count and cell count, turn alternation on/off, change seam, switch profiles, and return to defaults. Reconfirm regeneration and identity of this feature's own result without modifying pre-existing parts.
 8. Export only the intended solid and inspect it in the target slicer for manifold status, wall generation, layer count, bridging and support. Print and cycle a coupon before extending the structure.
 
-Source SHA-256 (current source): `3a26c32868d3c25525d98643d439ea448fc2eb5adfff58e42f63ae335f767506`.
+Source SHA-256 (current source): `68a8bd420603bfcbe280a44575cf18c4fef7279dd3596a2e7f215418c050e677`.
 
 ## Follow-up from user-provided Onshape compiler diagnostics
 
@@ -143,3 +143,21 @@ The user reported parser errors at lines 2040 and 2042. The modifier bounding-bo
 ## Compiler feedback: missing `ChamferType` import
 
 The user reported `Variable ChamferType not found` at the optional lead-in chamfer. The enum and `EQUAL_OFFSETS` value are documented, but `common.fs` does not expose this enum to the Feature Studio. The source now explicitly imports `onshape/std/chamfertype.gen.fs` at version `2144.0`, alongside the existing pinned common import. The official [enum documentation](https://cad.onshape.com/FsDoc/library.html#module-chamfertype.gen.fs) and `opChamfer` argument schema were checked. The source guard now requires both pinned imports; a copy with the enum import removed is rejected. This changes symbol availability, not geometry. Source and Python syntax checks pass; actual Onshape recompilation remains pending.
+
+## Supplied V3 source: eyelet, joint, module and reference revision
+
+The latest upload contains a complete V3 source followed by quoted older requests/scripts. The V3 code is the baseline; its color presets/custom RGB controls and Codex Kresling V3 name are preserved. Email headers and quoted history are excluded from the implementation.
+
+The fixed-inset/shared-Y multi-eyelet failure is replaced by half-plane row feasibility with automatic/manual pitch. Joint supports route around the receiver, actual receiver wall remains outside the clearance cavity, and attachment clipping reserves receiver overhangs before distributing keys. Continuous prism/owner envelopes replace the three entry samples. Independent modules add a same-material keyed splice on one ring edge, optional terminal stop or aligned keeper-cord holes. Optional references use actual construction-plane and mate-connector operations. Full details, parameters, dependency order and compatibility are in `V3_CONNECTIONS.md`.
+
+Local validation:
+
+- Source guard: 143 globally unique parameter IDs, 60 complete helpers, pinned imports, reserved-name guards and balanced structure. This is not a compiler.
+- Original geometry matrix: 13 valid designs in both representations, five expected rejections; unchanged numerical panel-distance results.
+- Manufacturing/refinement suites: all 32 methods pass (196.448 seconds in the full local run), including original material partitions, TPU anchors, modifiers, caps, taper, repetition and the updated joint reference.
+- V3 connection suite: eight methods with 164 recorded configuration rows, including 12 intended unspaced-keyed-net rejections. Covers counts 1–5, Auto/Manual, horizontal/along-edge, projecting tabs, compact spacing, different side counts and taper; segmented/continuous rails, clearance, stops and conservative nominal envelopes for enabled chamfers; two/three modules with taper/custom dimensions, placement edges, clearances and keeper holes. See `connection_validation_results.json`.
+- Python syntax and `git diff --check` pass. The workflow runs the expanded suite.
+
+Each recorded row explicitly says Onshape regeneration was not run and physical assembly was not tested. Mesh corner arcs and circles are tessellated. Native datum creation and the optional Onshape chamfer have only had API/schema review. Continuous local insertion envelopes do not prove whole-structure motion or assembly. The source uses exact Onshape bodies for interference and material reservation; these numerical tests do not execute the FeatureScript. No physical retention, fatigue, strength or medical claim follows from these results.
+
+For Onshape acceptance: compile the whole file; try 1/2/3/4 eyelets in Auto and Manual at the guide dimensions; inspect normal through-bores and collar counts in both modes; inspect a segmented and continuous closure, entry chamfer, end stop and TPU male; generate two/three separate modules in Folded and spaced Net layouts; verify keeper holes, module count, clearances and named native references. The unspaced keyed net must reject with the documented layout message. Calibrate a physical joint/hinge coupon before any functional use.
