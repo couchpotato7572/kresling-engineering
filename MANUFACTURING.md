@@ -1,5 +1,7 @@
 # Manufacturing and connections
 
+**V3 update:** [V3_CONNECTIONS.md](V3_CONNECTIONS.md) is the detailed reference for revised eyelet placement/spacing, routed joint supports, real receiver-wall thickness, continuous local insertion envelopes, keyed module splices, native reference entities and compatibility.
+
 This extends the existing folded/net generator. Its default remains a single-material connected model. The source keeps the existing face vertices, inward panel normals, crease adjacency and exact development; new body types are derived from those records rather than a second geometric definition.
 
 This is prototype geometry. The source has not been compiled or regenerated in Onshape during this change. Independent mesh checks exercise the intended geometry and cannot certify FeatureScript execution, FDM reliability, fatigue or splint suitability.
@@ -101,14 +103,15 @@ For **Longitudinal seam → Rounded eyelets for post-print lacing**:
 | Collar diameter / tab width | 5 mm | Collar diameter or projecting tab width. |
 | Minimum collar inset / tab extension | 5 mm | Minimum center distance from the trimmed edge; increased automatically to contain a horizontal row. In projecting mode, extension beyond the reference edge. |
 | Lacing hole diameter | 2 mm | Must preserve the minimum printable wall radially. |
-| Eyelets on each side of a connection | 1 | Number of holes in each row. Larger counts require adequate panel space. |
+| Eyelets on each side of a connection | 1 | One through six; actual panel boundaries determine whether the requested count fits. |
+| Eyelet spacing mode | Automatic | Uniform spacing over usable space, or Manual center spacing. |
 | Connection hole layout | Horizontal rows | Centers follow +X of the unrotated net; the legacy along-edge staggered layout remains selectable. |
-| Horizontal hole spacing | 6 mm | Center spacing; must exceed collar width plus clearance. |
+| Eyelet spacing | 6 mm | Manual mode; minimum comes from actual collar/hole/wall dimensions plus clearance. |
 | Eyelet collar height above panel | 0.4 mm | Extra height on the inner side; zero makes a simple flush hole. Raised collars need padding/contact clearance if used in a splint prototype. |
 
-Every bore remains **normal to its owning panel**, as requested. Hole axes are not rotated sideways. The horizontal row direction is defined in the unrotated XY net and transported rigidly into the folded panels. Parallel seam copies share a row-height datum when both panel footprints permit it. Tapered nets fan out: nonparallel seam copies retain separate horizontal rows instead of forcing holes outside their panels. Section connections also use local horizontal rows. The rest of the assembly is not rotated to conceal an alignment issue; the explicit print-bed rotation still rotates the complete pattern together.
+Every bore remains **normal to its owning panel**, as requested. Hole axes are not rotated sideways. The horizontal row direction is defined in the unrotated XY net and transported rigidly into the folded panels. Seam copies share a row-height datum when feasible; otherwise V3 uses physical edge stations where possible and keeps each row contained. Tapered or compact seams can have different net row heights. Section connections also use local horizontal rows. The rest of the assembly is not rotated to conceal an alignment issue; the explicit print-bed rotation still rotates the complete pattern together.
 
-Use Onshape **Top** to inspect circular holes in an XY net. **Front** projects an XY net edge-on, so horizontal centers are visible there but circular openings are not. A two-hole row using 5 mm collars at 6 mm spacing fits the checked 80 mm diameter example; the default 60 mm tube with that two-hole pattern cannot share a paired row datum and is rejected. One hole per side works at the default size.
+Use Onshape **Top** to inspect circular holes in an XY net. **Front** projects the net edge-on, so it can show row centers but not circular openings. V3 derives a feasible row-center region instead of forcing one fixed-inset/shared-height solution. Two through four collars fit the checked basic reference; larger counts need adequate panel dimensions. See the V3 guide for Auto/Manual spacing and the exact examples.
 
 ### Mating dovetail loop closure
 
@@ -131,13 +134,14 @@ Choose **Longitudinal seam → Mating dovetail loop closure**. A rounded male ke
 | Lead-in chamfer | 0.2 mm | Shown when enabled; must be smaller than the corner radius and one-third of receiver wall thickness. |
 | One-way axial end stop | Off | Stops further insertion in one direction. Reverse withdrawal remains possible; this is not a bidirectional lock or tested retention mechanism. |
 
-The receiver cavity is cut after joining its support, so support material cannot refill the socket. Guards check neck width, remaining rounded undercut, owner attachment, separate solid connectivity, collisions with panels/hinges/other joints, and three sampled axial key-entry positions. These are local fit samples, not a compliant folding or whole-assembly insertion simulation. Continuous rails and multiple cells can constrain assembly order; validate the actual insertion path in a physical coupon.
+The receiver cavity is cut after joining its routed supports. Guards check neck width, actual wall outside the clearance cavity, rounded undercut, attachment, separate solid connectivity, collisions with panels/hinges/other joints, and a continuous hardware/owner insertion envelope. This is a local translation check, not a compliant folding or whole-assembly simulation. Continuous rails and multiple cells can constrain assembly order; validate the actual insertion path in a physical coupon.
 
 The rails sit inward on local raised supports to clear the wall thickness. They add internal protrusions and may need print support even in Net mode. Check underside bridges, support removal, skin/padding clearance and loads. A TPU male provides geometric capture at its owner; its deformation, pull-out resistance and long-term retention remain unmeasured. The checked combined TPU-assisted example uses **one segment** per seam; larger counts may conflict with neighboring captive anchors and should be tested separately. No snap action or clinical suitability is claimed.
 
 For **Independent single-material modules**, all inter-cell webs are omitted, while each cell's own facets remain connected. Select a section connection:
 
 - **Independent modules:** no extra boundary hardware.
+- **Sliding keyed splice:** same-material joint on a selected ring edge. A rigid local interface; use a spaced net. See the V3 guide for dimensions, retention and insertion constraints.
 - **Rounded eyelets for section lacing:** complementary lacing stations on both sides of every shared ring edge. After printing, lace the matching module boundaries together. Cord tension and joint play need physical testing.
 
 Layout can retain the assembled coordinates or translate each independent net horizontally into a spaced print layout. Each face, cap, eyelet, internal hinge and modifier within a module receives the same transform. The spaced option affects Net mode only; folded modules retain assembled coordinates. It does not preserve the assembled displacement *between* modules, and no slicer file is claimed to automatically reconstruct that assembly.

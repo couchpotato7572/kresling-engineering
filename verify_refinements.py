@@ -75,6 +75,8 @@ class Dovetail:
     spacing:float=2
     continuous:bool=False
     stop:bool=False
+    keeper:float=0
+    lead_in:float=0
 
 
 def rounded(poly,r):return poly.buffer(-r,join_style='mitre').buffer(r,quad_segs=16)
@@ -92,25 +94,36 @@ def joint_profiles(c,f,g,cr,d=Dovetail()):
     angle=math.radians(d.angle);neck=d.width-2*d.depth*math.tan(angle)
     loss=d.radius*(1/math.tan((math.pi/2-angle)/2)-1)
     assert neck>=1.6 and (d.width-neck)/2-loss-d.clearance>=.2,'insufficient dovetail capture'
-    maxx=d.depth+2*d.wall+d.clearance
-    h=d.width/2+d.wall
-    ycenter=h+max((ff['t']+d.clearance+maxx*abs(across@ff['n']))/(inside@ff['n']) for ff in [ra,rb])
+    maxx=d.depth+2*d.wall+2*d.clearance
+    h=d.width/2+d.clearance/math.tan((math.pi/2-angle)/2)+d.wall
+    male_left,male_right=-2*d.wall-2*d.clearance,-d.wall-2*d.clearance
+    female_left,female_right=d.depth+d.clearance,d.depth+d.clearance+d.wall
+    bed_a=(max(-male_left*(across@ra['n']),-male_right*(across@ra['n']))+.05)/(inside@ra['n'])
+    bed_b=(max(-female_left*(across@rb['n']),-female_right*(across@rb['n']))+.05)/(inside@rb['n'])
+    bottom=max(max((ff['t']+d.clearance+maxx*abs(across@ff['n']))/(inside@ff['n']) for ff in [ra,rb]),max(bed_a,bed_b)+d.wall+d.clearance+.05)
+    ycenter=h+bottom
     def project(points):return np.column_stack([(points-p0)@across,(points-p0)@inside])
     def base(face,u,gap):
-        return project(np.array([p0+(gap+w)*u+n*face['n'] for w,n in [(.1,face['t']-.8),(c.overlap,face['t']-.8),(c.overlap,face['t']),(.1,face['t'])]]))
+        return project(np.array([p0+(gap+w)*u+n*face['n'] for w,n in [(0,face['t']-.8),(max(c.overlap,.8),face['t']-.8),(max(c.overlap,.8),face['t']),(0,face['t'])]]))
     raw=Polygon([(0,-neck/2),(d.depth,-d.width/2),(d.depth,d.width/2),(0,neck/2)])
     male_shape=rounded(raw,d.radius)
     socket=rounded(raw.buffer(d.clearance,join_style='mitre'),d.radius+d.clearance)
     from shapely.affinity import translate
     male_shape=translate(male_shape,yoff=ycenter);socket=translate(socket,yoff=ycenter)
-    neck_shape=box(-2*d.wall-d.clearance,ycenter-neck/2,.2,ycenter+neck/2)
-    dock_a=np.array([[-2*d.wall-d.clearance,ycenter-neck/2],[-d.wall-d.clearance,ycenter-neck/2],[-d.wall-d.clearance,ycenter+neck/2],[-2*d.wall-d.clearance,ycenter+neck/2]])
-    dock_b=np.array([[d.depth+.7*d.wall,ycenter-d.width/2],[d.depth+d.wall,ycenter-d.width/2],[d.depth+d.wall,ycenter+d.width/2],[d.depth+.7*d.wall,ycenter+d.width/2]])
-    arm_a=MultiPoint(np.vstack([base(ra,ua,g[a][ia]),dock_a])).convex_hull
-    arm_b=MultiPoint(np.vstack([base(rb,ub,g[b][ib]),dock_b])).convex_hull
+    neck_shape=box(male_left,ycenter-neck/2,.2,ycenter+neck/2)
+    def support(root,left,right,top,normal):
+        xmin,ymin=root.min(axis=0);xmax=root[:,0].max()
+        bed=(max(-left*(across@normal),-right*(across@normal))+.05)/(inside@normal)
+        route=max(bed,min(ymin,bottom-d.clearance-d.wall))
+        assert route+d.wall<=bottom-d.clearance+1e-6,'support route'
+        foot=box(xmin,route,xmax,route+d.wall)
+        root_branch=MultiPoint(np.vstack([root,np.asarray(foot.exterior.coords)[:-1]])).convex_hull
+        return root_branch.union(box(min(left,xmin),route,max(right,xmax),route+d.wall)).union(box(left,route,right,ycenter+top))
+    arm_a=support(base(ra,ua,g[a][ia]),male_left,male_right,neck/2,ra['n'])
+    arm_b=support(base(rb,ub,g[b][ib]),female_left,female_right,d.width/2,rb['n'])
     male=male_shape.union(neck_shape).union(arm_a)
-    outer=rounded(box(-d.wall,ycenter-h,d.depth+d.wall,ycenter+h),min(d.radius,d.wall/3))
-    mouth=box(-d.wall-.1,ycenter-neck/2-d.clearance,.25,ycenter+neck/2+d.clearance)
+    outer=rounded(box(-d.wall-d.clearance,ycenter-h,d.depth+d.clearance+d.wall,ycenter+h),min(d.radius,d.wall/3))
+    mouth=box(-d.wall-d.clearance-.1,ycenter-neck/2-d.clearance,.25,ycenter+neck/2+d.clearance)
     female=outer.union(arm_b).difference(socket.union(mouth))
     assert male.intersection(female).area<1e-7,'male/receiver interference'
     assert male.is_valid and female.is_valid and male.geom_type=='Polygon' and female.geom_type=='Polygon'
@@ -147,27 +160,47 @@ def closure_parts(c,f,g,cr,d=Dovetail(),assisted=False):
     fa,fb=f[cr['a']],f[cr['b']]
     ra=dict(fa,p=fa['ref_p'],n=fa['ref_n']);rb=dict(fb,p=fb['ref_p'],n=fb['ref_n'])
     ua,ub=v.inward(ra,cr['ia']),v.inward(rb,cr['ib']);ga,gb=g[cr['a']][cr['ia']],g[cr['b']][cr['ib']]
-    interval=[c.relief+d.clearance,np.linalg.norm(ra['p'][(cr['ia']+1)%len(ra['p'])]-ra['p'][cr['ia']])-c.relief-d.clearance-(d.wall if d.stop else 0)]
+    interval=[c.relief,np.linalg.norm(ra['p'][(cr['ia']+1)%len(ra['p'])]-ra['p'][cr['ia']])-c.relief]
     v.clip(interval,ra,cr['ia'],g[cr['a']],p0,ev,ua,ga,replace(c,corner=d.radius))
     v.clip(interval,rb,cr['ib'],g[cr['b']],p0,ev,ub,gb,replace(c,corner=d.radius))
     if assisted:m.clip_circle(interval,ra,g[cr['a']],p0,ev,(ga+2.2)*ua,1.3+.6)
+    interval[0]+=d.clearance;interval[1]-=d.clearance+(d.wall if d.stop else 0)
     available=interval[1]-interval[0];count=1 if d.continuous else d.count;length=available if d.continuous else d.length
-    occupied=length+2*d.clearance+(d.wall if d.stop else 0)
-    assert length>=3 and available>=length and (count==1 or available/count>=occupied+d.spacing),'joint spacing'
-    male_parts=[];female_parts=[];middles=[]
-    h=d.width/2+d.wall
-    maxx=d.depth+2*d.wall+d.clearance
-    yc=h+max((ff['t']+d.clearance+maxx*abs(across@ff['n']))/(inside@ff['n']) for ff in [ra,rb])
-    outer=rounded(box(-d.wall,yc-h,d.depth+d.wall,yc+h),min(d.radius,d.wall/3))
+    pitch=(available-length)/(count-1) if count>1 else 0
+    assert length>=3 and available>=length and (count==1 or pitch>=length+2*d.clearance+d.spacing),'joint spacing'
+    assert d.wall>=.8,'receiver wall'
+    assert not d.lead_in or 0<d.lead_in<min(d.radius,d.wall/3),'lead-in size'
+    assert not d.keeper or d.keeper+1.6<=min(d.depth,length),'keeper ligament'
+    male_parts=[];female_parts=[];middles=[];swept=[]
+    h=d.width/2+d.clearance/math.tan((math.pi/2-math.radians(d.angle))/2)+d.wall
+    maxx=d.depth+2*d.wall+2*d.clearance
+    male_left,male_right=-2*d.wall-2*d.clearance,-d.wall-2*d.clearance
+    female_left,female_right=d.depth+d.clearance,d.depth+d.clearance+d.wall
+    bed_a=(max(-male_left*(across@ra['n']),-male_right*(across@ra['n']))+.05)/(inside@ra['n'])
+    bed_b=(max(-female_left*(across@rb['n']),-female_right*(across@rb['n']))+.05)/(inside@rb['n'])
+    yc=h+max(max((ff['t']+d.clearance+maxx*abs(across@ff['n']))/(inside@ff['n']) for ff in [ra,rb]),max(bed_a,bed_b)+d.wall+d.clearance+.05)
+    outer=rounded(box(-d.wall-d.clearance,yc-h,d.depth+d.clearance+d.wall,yc+h),min(d.radius,d.wall/3))
+    travel=length+2*d.clearance
     for i in range(count):
-        middle=sum(interval)/2+(i-(count-1)/2)*available/count;start=middle-length/2
-        male_parts.append(from_profile(male,p0,ev,across,inside,start,length))
+        middle=sum(interval)/2 if count==1 else interval[0]+length/2+i*pitch;start=middle-length/2
+        male_part=from_profile(male,p0,ev,across,inside,start,length)
         receiver=from_profile(female,p0,ev,across,inside,start-d.clearance,length+2*d.clearance)
-        if d.stop:receiver+=from_profile(outer,p0,ev,across,inside,start+length+d.clearance-.01,d.wall+.01)
-        female_parts.append(receiver);middles.append(p0+middle*ev)
-    all_female=m.union(female_parts)
-    for step in [0,.5,1]:
-        for male_part in male_parts:assert m.vol(male_part.translate(-step*(length+2*d.clearance)*ev)^all_female)<1e-7,'axial insertion interference'
+        if d.stop and i==count-1:receiver+=from_profile(outer,p0,ev,across,inside,start+length+d.clearance-.01,d.wall+.01)
+        if d.keeper:
+            center=p0+middle*ev+d.depth/2*across+yc*inside
+            cutter=m.cylinder(center-(h+.1)*inside,inside,d.keeper/2,2*h+.2)
+            male_part-=cutter;receiver-=cutter
+        male_parts.append(male_part);female_parts.append(receiver);middles.append(p0+middle*ev)
+        swept.append(from_profile(male,p0,ev,across,inside,start-travel,length+travel))
+    fixed_panel=v.extrude(v.inset(rb,g[cr['b']]),rb['n'],rb['t'])
+    all_fixed=m.union(female_parts+[fixed_panel])
+    sweep=m.union(swept)
+    assert m.vol(sweep^all_fixed)<1e-7,'continuous key insertion interference'
+    # Conservative swept owner bounding prism, matching the CAD guard.
+    n=ra['n'];y=np.cross(n,ev);inset=v.inset(ra,g[cr['a']]);panel_points=np.vstack([inset,inset+ra['t']*n])
+    local=np.column_stack([(panel_points-p0)@ev,(panel_points-p0)@y,(panel_points-p0)@n]);lo=local.min(axis=0);hi=local.max(axis=0)
+    owner_sweep=v.extrude(m.rectangle(p0+lo[2]*n,ev,y,lo[0]-travel,hi[0],lo[1],hi[1]),n,hi[2]-lo[2])
+    assert m.vol(owner_sweep^all_fixed)<1e-7,'continuous owner insertion interference'
     out=[]
     for male_part,female_part,middle in zip(male_parts,female_parts,middles):
         mp,fp=map_solid(male_part,fa),map_solid(female_part,fb)
@@ -179,28 +212,9 @@ def closure_parts(c,f,g,cr,d=Dovetail(),assisted=False):
 
 
 def connection_row(f,e,g,c,count=2,pitch=6,depth=5,radius=2.5,peer=None):
-    def layout(face,edge,gs):
-        p0=face['p'][edge];ev=v.unit(face['p'][(edge+1)%len(face['p'])]-p0);u=v.inward(face,edge);row=row_direction(face)
-        interval=[radius+c.clearance,np.linalg.norm(face['p'][(edge+1)%len(face['p'])]-p0)-radius-c.clearance]
-        inset=max(depth,radius+.8+(count-1)/2*pitch*abs(row@u))
-        for i in range(count):
-            delta=(i-(count-1)/2)*pitch*row
-            m.clip_circle(interval,face,gs,p0,ev,(gs[edge]+inset)*u+delta,radius+.8)
-        assert interval[1]>=interval[0],'horizontal row does not fit'
-        np0=face['net_p'][edge];nev=v.unit(face['net_p'][(edge+1)%len(face['p'])]-np0);nu=v.inward(dict(face,p=face['net_p']),edge)
-        y0=np0[1]+(gs[edge]+inset)*nu[1];ys=[y0+interval[j]*nev[1] for j in [0,1]]
-        return p0,ev,u,row,interval,inset,(min(ys),max(ys),y0,nev[1])
-    p0,ev,u,row,interval,inset,band=layout(f,e,g)
-    station=sum(interval)/2
-    if peer is not None:
-        pf,pe,pg=peer
-        own_edge=v.unit(f['net_p'][(e+1)%len(f['p'])]-f['net_p'][e]);peer_edge=v.unit(pf['net_p'][(pe+1)%len(pf['p'])]-pf['net_p'][pe])
-        other=layout(pf,pe,pg)[-1]
-        if np.linalg.norm(np.cross(own_edge,peer_edge))>1e-6:
-            return np.array([p0+station*ev+(g[e]+inset)*u+(i-(count-1)/2)*pitch*row for i in range(count)])
-        low=max(band[0],other[0]);high=min(band[1],other[1]);assert high>=low-1e-6,'paired horizontal datum cannot fit'
-        if abs(band[3])>1e-8:station=((low+high)/2-band[2])/band[3]
-    return np.array([p0+station*ev+(g[e]+inset)*u+(i-(count-1)/2)*pitch*row for i in range(count)])
+    from verify_connections_v3 import Eyelet,eyelet_row
+    assert peer is not None
+    return eyelet_row(f,e,g,peer,c,Eyelet(count=count,pitch=pitch,depth=depth,width=2*radius))[0]
 
 
 class GeometryRefinementTests(unittest.TestCase):
@@ -245,11 +259,11 @@ class GeometryRefinementTests(unittest.TestCase):
                         drilled=m.union([owner]+bosses)-m.union(cutters)
                         self.assertEqual(len(m.components(drilled)),1)
                         for tool in cutters:self.assertLess(m.vol(drilled^tool),m.partition_tolerance(drilled))
-    def test_reject_rows_that_cannot_fit_both_seam_panels(self):
+    def test_multiple_rows_fit_without_forced_common_net_height(self):
         c=v.Config();f,_,g=frames(c)
         cr=next(x for x in m.adjacent_edges(f) if abs(f[x['a']]['order']-f[x['b']]['order'])==11)
-        with self.assertRaisesRegex(AssertionError,'paired horizontal datum'):
-            connection_row(f[cr['a']],cr['ia'],g[cr['a']],c,count=2,peer=(f[cr['b']],cr['ib'],g[cr['b']]))
+        points=connection_row(f[cr['a']],cr['ia'],g[cr['a']],c,count=2,peer=(f[cr['b']],cr['ib'],g[cr['b']]))
+        self.assertEqual(len(points),2)
     def test_rounded_socket_is_a_clearance_offset_of_male(self):
         for angle in [10,15,25]:
             depth,width,radius,clearance=2,4,.3,.2

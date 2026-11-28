@@ -120,7 +120,9 @@ export enum KSectionConnection
     annotation { "Name" : "Independent modules" }
     INDEPENDENT,
     annotation { "Name" : "Rounded eyelets for section lacing" }
-    LACING
+    LACING,
+    annotation { "Name" : "Sliding keyed splice (rigid interface)" }
+    KEYED_SPLICE
 }
 
 export enum KModuleLayout
@@ -181,8 +183,78 @@ export enum KDovetailMaterial
     TPU_MALE
 }
 
+export enum KEyeletSpacing
+{
+    annotation { "Name" : "Automatic - spread across usable space" }
+    AUTO,
+    annotation { "Name" : "Manual center-to-center spacing" }
+    MANUAL
+}
+
+export enum KModuleRetention
+{
+    annotation { "Name" : "Open sliding joint" }
+    NONE,
+    annotation { "Name" : "One-way insertion end stop" }
+    STOP,
+    annotation { "Name" : "Aligned keeper holes for removable cord" }
+    CORD
+}
+
+export enum KColorPreset
+{
+    annotation { "Name" : "Blue" }
+    BLUE,
+    annotation { "Name" : "Green" }
+    GREEN,
+    annotation { "Name" : "Orange" }
+    ORANGE,
+    annotation { "Name" : "Red" }
+    RED,
+    annotation { "Name" : "Yellow" }
+    YELLOW,
+    annotation { "Name" : "Purple" }
+    PURPLE,
+    annotation { "Name" : "White" }
+    WHITE,
+    annotation { "Name" : "Gray" }
+    GRAY,
+    annotation { "Name" : "Black" }
+    BLACK,
+    annotation { "Name" : "Custom RGB" }
+    CUSTOM
+}
+
 // Defaults also preserve regeneration of instances saved before these controls existed.
 const K_MANUFACTURING_DEFAULTS = {
+    "jointKeeperD" : 0 * millimeter,
+    "eyeletSpacingMode" : KEyeletSpacing.MANUAL,
+    "eyeletStagger" : true,
+    "showDatums" : false,
+    "showCellDatums" : false,
+    "moduleConnectorWidth" : 4 * millimeter,
+    "moduleEngagementLength" : 6 * millimeter,
+    "moduleConnectorDepth" : 2 * millimeter,
+    "moduleFitClearance" : 0.2 * millimeter,
+    "moduleReceiverWall" : 1 * millimeter,
+    "moduleFlareAngle" : 15 * degree,
+    "moduleConnectorEdge" : 0,
+    "moduleRetention" : KModuleRetention.NONE,
+    "moduleKeeperD" : 1.5 * millimeter,
+    "moduleLeadInEnabled" : false,
+    "moduleLeadIn" : 0.2 * millimeter,
+    "plaColorPreset" : KColorPreset.BLUE,
+    "plaColorR" : 77,
+    "plaColorG" : 140,
+    "plaColorB" : 217,
+    "tpuColorPreset" : KColorPreset.GREEN,
+    "tpuColorR" : 38,
+    "tpuColorG" : 166,
+    "tpuColorB" : 102,
+    "modifierColorPreset" : KColorPreset.ORANGE,
+    "modifierColorR" : 242,
+    "modifierColorG" : 140,
+    "modifierColorB" : 26,
     "modifierGeneration" : KModifierGeneration.AUTO,
     "modifierWidthMode" : KModifierWidth.RELATIVE,
     "modifierWidthMultiplier" : 1.5,
@@ -245,7 +317,7 @@ const K_MANUFACTURING_DEFAULTS = {
     "colorManufacturingRoles" : true
 };
 
-annotation { "Feature Type Name" : "Codex Kresling V2",
+annotation { "Feature Type Name" : "Codex Kresling V3",
     "Feature Type Description" : "Faceted design states and exact cut nets; not a rigid-folding simulation" }
 export const kreslingEngineering = defineFeature(function(context is Context, id is Id, definition is map)
 precondition
@@ -534,19 +606,19 @@ precondition
     {
     annotation { "Group Name" : "Loop Closure and Dovetail", "Collapsed By Default" : false }
     {
-        annotation { "Name" : "Rail layout", "Default" : KDovetailLayout.SEGMENTED }
+        annotation { "Name" : "Dovetail style", "Default" : KDovetailLayout.SEGMENTED }
         definition.dovetailLayout is KDovetailLayout;
         annotation { "Name" : "Joint material", "Default" : KDovetailMaterial.RIGID }
         definition.dovetailMaterial is KDovetailMaterial;
-        annotation { "Name" : "Head width" }
+        annotation { "Name" : "Joint width", "Description" : "Maximum male head width; the neck is derived from depth and flare angle." }
         isLength(definition.dovetailWidth, { (millimeter) : [2.5, 4, 10] } as LengthBoundSpec);
         annotation { "Name" : "Engagement depth" }
         isLength(definition.dovetailDepth, { (millimeter) : [1, 2, 5] } as LengthBoundSpec);
-        annotation { "Name" : "Dovetail taper angle" }
+        annotation { "Name" : "Flare angle", "Description" : "Head widening per side over the engagement depth. Excess angle can leave an undersized neck." }
         isAngle(definition.dovetailAngle, { (degree) : [5, 15, 30] } as AngleBoundSpec);
         annotation { "Name" : "Receiver wall thickness" }
         isLength(definition.dovetailWall, { (millimeter) : [0.6, 1, 3] } as LengthBoundSpec);
-        annotation { "Name" : "Mating clearance per side" }
+        annotation { "Name" : "Fit clearance per side", "Description" : "Offset from the rounded male profile; receiver wall thickness is preserved outside this clearance." }
         isLength(definition.dovetailClearance, { (millimeter) : [0.1, 0.2, 0.6] } as LengthBoundSpec);
         annotation { "Name" : "Corner radius" }
         isLength(definition.dovetailRadius, { (millimeter) : [0.05, 0.3, 0.8] } as LengthBoundSpec);
@@ -574,8 +646,39 @@ precondition
     {
         if (definition.manufacturingMode == KManufacturing.MODULAR)
         {
-        annotation { "Name" : "Module boundary connection", "Default" : KSectionConnection.INDEPENDENT }
+        annotation { "Name" : "Module connection", "Default" : KSectionConnection.INDEPENDENT, "Description" : "Independent keeps pieces separate. Lacing allows a flexible transition. A keyed splice fixes the local interface and requires sliding assembly." }
         definition.sectionConnection is KSectionConnection;
+        if (definition.sectionConnection == KSectionConnection.KEYED_SPLICE)
+        {
+            annotation { "Name" : "Connector width", "Description" : "Wide head dimension; a rigid local splice fixes the selected interface. Choose lacing where the boundary must flex." }
+            isLength(definition.moduleConnectorWidth, { (millimeter) : [2.5, 4, 10] } as LengthBoundSpec);
+            annotation { "Name" : "Engagement length", "Description" : "Key length along the selected polygon edge and insertion axis." }
+            isLength(definition.moduleEngagementLength, { (millimeter) : [3, 6, 30] } as LengthBoundSpec);
+            annotation { "Name" : "Connector depth" }
+            isLength(definition.moduleConnectorDepth, { (millimeter) : [1, 2, 5] } as LengthBoundSpec);
+            annotation { "Name" : "Fit clearance per side" }
+            isLength(definition.moduleFitClearance, { (millimeter) : [0.1, 0.2, 0.6] } as LengthBoundSpec);
+            annotation { "Name" : "Minimum receiver wall" }
+            isLength(definition.moduleReceiverWall, { (millimeter) : [0.6, 1, 3] } as LengthBoundSpec);
+            annotation { "Name" : "Connector flare angle" }
+            isAngle(definition.moduleFlareAngle, { (degree) : [5, 15, 30] } as AngleBoundSpec);
+            annotation { "Name" : "Connector placement - polygon edge", "Description" : "Zero-based edge i to (i+1) on each shared ring. One splice per interface keeps all keys on one insertion axis." }
+            isInteger(definition.moduleConnectorEdge, { (unitless) : [0, 0, 15] } as IntegerBoundSpec);
+            annotation { "Name" : "Retention method", "Default" : KModuleRetention.NONE }
+            definition.moduleRetention is KModuleRetention;
+            if (definition.moduleRetention == KModuleRetention.CORD)
+            {
+                annotation { "Name" : "Keeper cord hole diameter", "Description" : "Aligned holes through key and receiver; insert separate removable cord after sliding the joint together." }
+                isLength(definition.moduleKeeperD, { (millimeter) : [0.8, 1.5, 3] } as LengthBoundSpec);
+            }
+            annotation { "Name" : "Module insertion chamfer", "Default" : false }
+            definition.moduleLeadInEnabled is boolean;
+            if (definition.moduleLeadInEnabled)
+            {
+                annotation { "Name" : "Module chamfer size" }
+                isLength(definition.moduleLeadIn, { (millimeter) : [0.05, 0.2, 0.6] } as LengthBoundSpec);
+            }
+        }
         annotation { "Name" : "Module layout", "Default" : KModuleLayout.SPACED }
         definition.moduleLayout is KModuleLayout;
         if (definition.moduleLayout == KModuleLayout.SPACED)
@@ -592,10 +695,18 @@ precondition
         annotation { "Name" : "Connection hole layout", "Default" : KConnectionLayout.HORIZONTAL,
             "Description" : "Hole centers follow net +X; every bore remains normal to its owning panel. The pattern is transported into the folded model." }
         definition.connectionLayout is KConnectionLayout;
-        if (definition.connectionLayout == KConnectionLayout.HORIZONTAL)
+        annotation { "Name" : "Eyelet spacing mode", "Default" : KEyeletSpacing.AUTO,
+            "Description" : "Automatic spreads the count over feasible panel space; Manual uses the exact center spacing." }
+        definition.eyeletSpacingMode is KEyeletSpacing;
+        if (definition.eyeletSpacingMode == KEyeletSpacing.MANUAL)
         {
-            annotation { "Name" : "Horizontal hole spacing" }
-            isLength(definition.connectionHolePitch, { (millimeter) : [3, 6, 30] } as LengthBoundSpec);
+            annotation { "Name" : "Eyelet spacing", "Description" : "Center-to-center distance, separate from hole/collar size and panel-edge inset. Minimum is derived from the actual collar and wall dimensions." }
+            isLength(definition.connectionHolePitch, { (millimeter) : [0.1, 6, 100] } as LengthBoundSpec);
+        }
+        if (definition.connectionLayout == KConnectionLayout.LEGACY)
+        {
+            annotation { "Name" : "Prefer staggered opposite rows", "Default" : true }
+            definition.eyeletStagger is boolean;
         }
         annotation { "Name" : "Protruding assembly tabs (net only)", "Default" : false }
         definition.projectEyeletTabs is boolean;
@@ -606,18 +717,73 @@ precondition
         }
         annotation { "Name" : "Collar diameter / tab width" }
         isLength(definition.seamEyeletW, { (millimeter) : [3, 5, 16] } as LengthBoundSpec);
-        annotation { "Name" : "Minimum collar inset / tab extension" }
-        isLength(definition.seamEyeletDepth, { (millimeter) : [3, 5, 16] } as LengthBoundSpec);
+        annotation { "Name" : "Minimum collar inset / tab extension", "Description" : "Minimum distance from the trimmed edge; the row can move inward to fit every collar. Tabs extend outward by this amount." }
+        isLength(definition.seamEyeletDepth, { (millimeter) : [0.2, 5, 16] } as LengthBoundSpec);
         annotation { "Name" : "Lacing hole diameter" }
         isLength(definition.seamEyeletHoleD, { (millimeter) : [1, 2, 8] } as LengthBoundSpec);
         annotation { "Name" : "Eyelets on each side of a connection" }
         isInteger(definition.seamEyeletCount, { (unitless) : [1, 1, 6] } as IntegerBoundSpec);
     }
     }
+    annotation { "Group Name" : "Datums and References", "Collapsed By Default" : true }
+    {
+        annotation { "Name" : "Generate named reference entities", "Default" : false,
+            "Description" : "Real construction plane and mate connectors; not printable geometry. Connector +Z marks the insertion direction." }
+        definition.showDatums is boolean;
+        if (definition.showDatums)
+        {
+            annotation { "Name" : "Cell base reference connectors", "Default" : false }
+            definition.showCellDatums is boolean;
+        }
+    }
     annotation { "Group Name" : "Export and Manufacturing", "Collapsed By Default" : true }
     {
-        annotation { "Name" : "Color material and modifier roles", "Default" : true }
+        annotation { "Name" : "Color material and modifier roles", "Default" : true,
+            "Description" : "Colors each role so the parts are easy to tell apart. Turn off to keep the default part appearance." }
         definition.colorManufacturingRoles is boolean;
+        if (definition.colorManufacturingRoles)
+        {
+            annotation { "Name" : "PLA solid color", "Default" : KColorPreset.BLUE }
+            definition.plaColorPreset is KColorPreset;
+            if (definition.plaColorPreset == KColorPreset.CUSTOM)
+            {
+                annotation { "Name" : "PLA red (0 to 255)" }
+                isInteger(definition.plaColorR, { (unitless) : [0, 77, 255] } as IntegerBoundSpec);
+                annotation { "Name" : "PLA green (0 to 255)" }
+                isInteger(definition.plaColorG, { (unitless) : [0, 140, 255] } as IntegerBoundSpec);
+                annotation { "Name" : "PLA blue (0 to 255)" }
+                isInteger(definition.plaColorB, { (unitless) : [0, 217, 255] } as IntegerBoundSpec);
+            }
+            if (definition.manufacturingMode == KManufacturing.MULTI || definition.manufacturingMode == KManufacturing.MULTI_MODIFIERS)
+            {
+                annotation { "Name" : "TPU interlock color", "Default" : KColorPreset.GREEN,
+                    "Description" : "Applies to TPU hinges, anchors and the TPU dovetail male." }
+                definition.tpuColorPreset is KColorPreset;
+                if (definition.tpuColorPreset == KColorPreset.CUSTOM)
+                {
+                    annotation { "Name" : "TPU red (0 to 255)" }
+                    isInteger(definition.tpuColorR, { (unitless) : [0, 38, 255] } as IntegerBoundSpec);
+                    annotation { "Name" : "TPU green (0 to 255)" }
+                    isInteger(definition.tpuColorG, { (unitless) : [0, 166, 255] } as IntegerBoundSpec);
+                    annotation { "Name" : "TPU blue (0 to 255)" }
+                    isInteger(definition.tpuColorB, { (unitless) : [0, 102, 255] } as IntegerBoundSpec);
+                }
+            }
+            if (definition.modifierGeneration == KModifierGeneration.ON || (definition.modifierGeneration == KModifierGeneration.AUTO && (definition.manufacturingMode == KManufacturing.MULTI_MODIFIERS || definition.modifierEnabled)))
+            {
+                annotation { "Name" : "Infill modifier color", "Default" : KColorPreset.ORANGE }
+                definition.modifierColorPreset is KColorPreset;
+                if (definition.modifierColorPreset == KColorPreset.CUSTOM)
+                {
+                    annotation { "Name" : "Modifier red (0 to 255)" }
+                    isInteger(definition.modifierColorR, { (unitless) : [0, 242, 255] } as IntegerBoundSpec);
+                    annotation { "Name" : "Modifier green (0 to 255)" }
+                    isInteger(definition.modifierColorG, { (unitless) : [0, 140, 255] } as IntegerBoundSpec);
+                    annotation { "Name" : "Modifier blue (0 to 255)" }
+                    isInteger(definition.modifierColorB, { (unitless) : [0, 26, 255] } as IntegerBoundSpec);
+                }
+            }
+        }
         if (definition.modifierGeneration == KModifierGeneration.ON || (definition.modifierGeneration == KModifierGeneration.AUTO && (definition.manufacturingMode == KManufacturing.MULTI_MODIFIERS || definition.modifierEnabled)))
         {
         annotation { "Name" : "Output only modifiers for separate export", "Default" : false }
@@ -950,6 +1116,10 @@ precondition
             pieces = append(pieces, qBodyType(qCreatedBy(eyeletId, EntityType.BODY), BodyType.SOLID));
             eyeletIndex += 1;
         }
+        for (var h = 0; h < size(eyeletHoles); h += 1)
+            for (var j = h + 1; j < size(eyeletHoles); j += 1)
+                if (norm(eyeletHoles[h].center - eyeletHoles[j].center) < definition.seamEyeletW / mm + clearance - 1e-6)
+                    throw regenError("Eyelet rows on this panel collide. Reduce count/collar size, change inset, or use a different connection placement.", ["seamEyeletCount", "seamEyeletW", "seamEyeletDepth"]);
         if (size(pieces) > 1)
             opBoolean(context, panelId + "merge", { "tools" : qUnion(pieces), "operationType" : BooleanOperationType.UNION });
         const panel = qBodyType(qCreatedBy(panelId, EntityType.BODY), BodyType.SOLID);
@@ -986,23 +1156,31 @@ precondition
                 abs(faces[cut.a].order - faces[cut.b].order) == 2 * n - 1)
                 closureParts = concatenateArrays([closureParts,
                     kDovetailPair(context, id + ("closure" ~ faces[cut.a].cell), cut, faces, gaps, panelQueries, panelHoleKeepouts, definition)]);
-        for (var i = 0; i < size(closureParts); i += 1)
-        {
-            const part = closureParts[i];
-            for (var j = 0; j < size(panelQueries); j += 1)
-                if (j != part.owner && kHasVolumeContact(context, part.body, panelQueries[j]))
-                    throw regenError("A dovetail support hits another panel. Reduce joint size or increase the tube dimensions.");
-            for (var j = 0; j < i; j += 1)
-                if (kHasVolumeContact(context, part.body, closureParts[j].body))
-                    throw regenError("Dovetail segments or support arms interfere.");
-        }
-        for (var i = 0; i < size(closureParts); i += 1)
-        {
-            const part = closureParts[i];
-            closureBodies = append(closureBodies, part.body);
-            if (part.tpu)
-                closureTPU = append(closureTPU, part.body);
-        }
+    }
+    if (modular && definition.sectionConnection == KSectionConnection.KEYED_SPLICE)
+    {
+        const jointDefinition = kModuleJointDefinition(definition);
+        for (var cut in creases)
+            if (kIsModuleSplice(cut, faces, definition))
+                closureParts = concatenateArrays([closureParts,
+                    kDovetailPair(context, id + ("moduleSplice" ~ min(faces[cut.a].cell, faces[cut.b].cell)), cut, faces, gaps, panelQueries, panelHoleKeepouts, jointDefinition)]);
+    }
+    for (var i = 0; i < size(closureParts); i += 1)
+    {
+        const part = closureParts[i];
+        for (var j = 0; j < size(panelQueries); j += 1)
+            if (j != part.owner && kHasVolumeContact(context, part.body, panelQueries[j]))
+                throw regenError("A joint support hits another panel. Reduce joint size, change placement or increase tube dimensions.");
+        for (var j = 0; j < i; j += 1)
+            if (kHasVolumeContact(context, part.body, closureParts[j].body))
+                throw regenError("Dovetail segments or support arms interfere.");
+    }
+    for (var i = 0; i < size(closureParts); i += 1)
+    {
+        const part = closureParts[i];
+        closureBodies = append(closureBodies, part.body);
+        if (part.tpu)
+            closureTPU = append(closureTPU, part.body);
     }
     // Exact solid contact checks at this DESIGN STATE, not a motion sweep.
     const panels = qUnion(panelQueries);
@@ -1134,7 +1312,7 @@ precondition
             if (flexible)
             {
                 tpuQueries = append(tpuQueries, web);
-                kNameBodies(context, web, "TPU__crease_" ~ cr.manufacturingId ~ "__segment_" ~ (part + 1), color(0.15, 0.65, 0.4), definition);
+                kNameBodies(context, web, "TPU__crease_" ~ cr.manufacturingId ~ "__segment_" ~ (part + 1), kRoleColor(definition, "tpu"), definition);
             }
             else
                 rigidHingeQueries = append(rigidHingeQueries, web);
@@ -1189,7 +1367,7 @@ precondition
         for (var web in tpuQueries)
             if (size(evCollision(context, { "tools" : web, "targets" : rigid })) == 0)
                 throw regenError("A TPU solid has no contact with the remaining PLA assembly.");
-        kNameBodies(context, rigid, "PLA__rigid", color(0.3, 0.55, 0.85), definition);
+        kNameBodies(context, rigid, "PLA__rigid", kRoleColor(definition, "pla"), definition);
         printed = [rigid, qUnion(tpuQueries)];
     }
     else if (modular)
@@ -1206,7 +1384,7 @@ precondition
             const module = kJoinBodies(context, id + ("module" ~ cell), parts);
             if (size(evaluateQuery(context, module)) != 1)
                 throw regenError("An independent module is not one connected solid.");
-            kNameBodies(context, module, "SINGLE_MATERIAL__module_" ~ (cell + 1), color(0.3, 0.55, 0.85), definition);
+            kNameBodies(context, module, "SINGLE_MATERIAL__module_" ~ (cell + 1), kRoleColor(definition, "pla"), definition);
             printed = append(printed, module);
         }
     }
@@ -1215,7 +1393,7 @@ precondition
         const result = kJoinBodies(context, id + "union", [panels, qUnion(hingeQueries)]);
         if (size(evaluateQuery(context, result)) != 1)
             throw regenError("The result is disconnected. No printable part was accepted.");
-        kNameBodies(context, result, definition.mode == KMode.NET ? "Kresling printable cut net" : "Kresling folded design state", color(0.3, 0.55, 0.85), definition);
+        kNameBodies(context, result, definition.mode == KMode.NET ? "Kresling printable cut net" : "Kresling folded design state", kRoleColor(definition, "pla"), definition);
         printed = [result];
     }
     if (makeModifiers)
@@ -1225,12 +1403,71 @@ precondition
         if (definition.modifierOnly)
             opDeleteBodies(context, id + "modifierExportOnly", { "entities" : qUnion(printed) });
     }
+    if (definition.showDatums)
+        kDatums(context, id + "references", faces, creases, centers, panelQueries, definition);
     if (definition.mode == KMode.NET && definition.guides)
         kGuides(context, id + "guides", guideData, max(panelT, plateT) + (definition.ribs ? definition.ribH / mm : 0) + 0.5);
     if (definition.compression > 0)
         reportFeatureWarning(context, id, "Compression changes panel dimensions. Regenerate the matching net; this is not a rigid-folding simulation.");
 }
 );
+
+// ---------------------------------------------------------------------------
+// Role colors: user-selectable presets or custom RGB (0 to 255).
+// ---------------------------------------------------------------------------
+function kPresetColor(preset is KColorPreset, r is number, g is number, b is number) returns Color
+{
+    if (preset == KColorPreset.BLUE)
+    {
+        return color(0.3, 0.55, 0.85);
+    }
+    if (preset == KColorPreset.GREEN)
+    {
+        return color(0.15, 0.65, 0.4);
+    }
+    if (preset == KColorPreset.ORANGE)
+    {
+        return color(0.95, 0.55, 0.1);
+    }
+    if (preset == KColorPreset.RED)
+    {
+        return color(0.85, 0.15, 0.15);
+    }
+    if (preset == KColorPreset.YELLOW)
+    {
+        return color(0.95, 0.85, 0.2);
+    }
+    if (preset == KColorPreset.PURPLE)
+    {
+        return color(0.55, 0.3, 0.75);
+    }
+    if (preset == KColorPreset.WHITE)
+    {
+        return color(0.95, 0.95, 0.95);
+    }
+    if (preset == KColorPreset.GRAY)
+    {
+        return color(0.5, 0.5, 0.5);
+    }
+    if (preset == KColorPreset.BLACK)
+    {
+        return color(0.1, 0.1, 0.1);
+    }
+    return color(r / 255, g / 255, b / 255);
+}
+
+function kRoleColor(d is map, role is string) returns Color
+{
+    if (role == "tpu")
+    {
+        return kPresetColor(d.tpuColorPreset, d.tpuColorR, d.tpuColorG, d.tpuColorB);
+    }
+    if (role == "modifier")
+    {
+        return kPresetColor(d.modifierColorPreset, d.modifierColorR, d.modifierColorG, d.modifierColorB);
+    }
+    return kPresetColor(d.plaColorPreset, d.plaColorR, d.plaColorG, d.plaColorB);
+}
 
 // ---------------------------------------------------------------------------
 // Geometry helpers. These retain and validate the original inset/extrude model.
@@ -1681,24 +1918,24 @@ function kManufacturingValidation(d is map)
             throw regenError("Anchors must extend past the web overlap; segments must fit the beam and leave space between segments.", ["anchorEngagement", "overlap", "segmentLength"]);
     }
     if (d.seamConnection == KSeamConnection.DOVETAIL)
+        kJointValidation(d);
+    if (d.manufacturingMode == KManufacturing.MODULAR && d.sectionConnection == KSectionConnection.KEYED_SPLICE)
     {
-        const neck = d.dovetailWidth - 2 * d.dovetailDepth * tan(d.dovetailAngle);
-        const cornerLoss = d.dovetailRadius * (1 / tan((90 * degree - d.dovetailAngle) / 2) - 1);
-        const capture = (d.dovetailWidth - neck) / 2 - cornerLoss - d.dovetailClearance;
-        if (neck < 2 * d.minWall || capture < 0.2 * mm || d.dovetailWall < d.minWall)
-            throw regenError("Dovetail neck, receiver wall or remaining undercut is too small. Adjust width, depth, angle or clearance.", ["dovetailWidth", "dovetailAngle", "dovetailClearance", "dovetailWall"]);
-        if (d.dovetailMaterial == KDovetailMaterial.TPU_MALE && !split)
-            throw regenError("A TPU-assisted dovetail requires a PLA/TPU manufacturing mode.", ["manufacturingMode", "dovetailMaterial"]);
-        if (d.dovetailLeadInEnabled && d.dovetailLeadIn >= min(d.dovetailRadius, d.dovetailWall / 3))
-            throw regenError("Lead-in chamfer must be smaller than the corner radius and one-third of receiver wall thickness.", ["dovetailLeadIn"]);
+        if (d.cells < 2)
+            throw regenError("A module splice needs at least two cells.", ["cells", "sectionConnection"]);
+        if (d.mode == KMode.NET && d.moduleLayout != KModuleLayout.SPACED)
+            throw regenError("Keyed module splices project past the flat interface. Use Spaced net print layout; assembled coordinates remain available in Folded mode.", ["moduleLayout"]);
+        if (d.moduleConnectorEdge >= d.sides)
+            throw regenError("Module connector edge must be smaller than the polygon side count.", ["moduleConnectorEdge"]);
+        kJointValidation(kModuleJointDefinition(d));
+        if (d.moduleRetention == KModuleRetention.CORD && (d.moduleKeeperD + 2 * d.minWall > d.moduleConnectorDepth || d.moduleKeeperD + 2 * d.minWall > d.moduleEngagementLength))
+            throw regenError("Keeper holes need a ligament on both sides within connector depth and engagement length. Increase depth/length or reduce the hole.", ["moduleKeeperD", "moduleConnectorDepth", "moduleEngagementLength"]);
     }
     const laced = d.seamConnection == KSeamConnection.LACING ||
         (d.manufacturingMode == KManufacturing.MODULAR && d.sectionConnection == KSectionConnection.LACING);
     if (laced && (d.seamEyeletW < d.seamEyeletHoleD + 2 * d.minWall ||
-        d.seamEyeletDepth < (d.projectEyeletTabs ? d.seamEyeletW : d.seamEyeletW / 2 + d.minWall)))
+        (d.projectEyeletTabs && d.seamEyeletDepth < d.seamEyeletW)))
         throw regenError("Eyelets require a printable hole ligament and enough inset or extension for the selected arrangement.", ["seamEyeletW", "seamEyeletDepth", "seamEyeletHoleD"]);
-    if (laced && d.connectionLayout == KConnectionLayout.HORIZONTAL && d.connectionHolePitch < d.seamEyeletW + d.clearance)
-        throw regenError("Horizontal hole spacing must exceed collar width plus clearance.", ["connectionHolePitch", "seamEyeletW"]);
     if (laced && d.projectEyeletTabs && d.mode != KMode.NET)
         throw regenError("Protruding eyelet tabs are a flat assembly option. Use inset eyelets for a folded-compatible lacing seam.", ["projectEyeletTabs"]);
     if (d.manufacturingMode == KManufacturing.MODULAR && d.mode == KMode.NET)
@@ -1883,69 +2120,239 @@ function kNeedsEyelets(cr is map, faces is array, d is map) returns boolean
 
 function kEyelets(context is Context, id is Id, face is map, edge is number, gaps is array, firstSide is boolean, peer is map, d is map) returns array
 {
-    const mm = millimeter;
+    const layout = kEyeletPair(face, edge, gaps, peer, firstSide, d);
+    const radius = d.seamEyeletW / millimeter / 2;
     const p0 = face.pts[edge];
-    const p1 = face.pts[(edge + 1) % size(face.pts)];
-    const ev = normalize(p1 - p0);
+    const ev = normalize(face.pts[(edge + 1) % size(face.pts)] - p0);
     const u = kEdgeInward(face.pts, edge, face.c);
-    const radius = d.seamEyeletW / mm / 2;
-    const gap = gaps[edge];
-    const horizontal = d.connectionLayout == KConnectionLayout.HORIZONTAL;
-    const row = kConnectionRowDirection(face);
-    const pitch = d.connectionHolePitch / mm;
-    const targetDepth = kEyeletTargetDepth(face, edge, gap, d);
-    var interval = [radius + d.clearance / mm, norm(p1 - p0) - radius - d.clearance / mm];
-    if (horizontal)
-    {
-        for (var i = 0; i < d.seamEyeletCount; i += 1)
-        {
-            const delta = (i - (d.seamEyeletCount - 1) / 2) * pitch * row;
-            if (d.projectEyeletTabs)
-                interval = kClipAttachment(interval, face, edge, gaps, p0 + dot(delta, ev) * ev, ev, u, gap, d.overlap / mm, radius);
-            else
-                interval = kClipAnchor(interval, face, gaps, p0, ev, targetDepth * u + delta,
-                    radius + max(d.minWall / mm, d.roundPanels ? d.cornerR / mm : 0));
-        }
-    }
-    else if (d.projectEyeletTabs)
-        interval = kClipAttachment(interval, face, edge, gaps, p0, ev, u, gap, d.overlap / mm, radius);
-    else
-        interval = kClipAnchor(interval, face, gaps, p0, ev, targetDepth * u,
-            radius + max(d.minWall / mm, d.roundPanels ? d.cornerR / mm : 0));
-    const length = interval[1] - interval[0];
-    if (length < 0 || (!horizontal && length / (2 * d.seamEyeletCount) < 2 * radius + d.clearance / mm))
-        throw regenError("The connection-hole pattern does not fit its panel. Reduce count/spacing or increase inset or panel size.", ["seamEyeletCount", "connectionHolePitch", "seamEyeletDepth"]);
-    const ascending = face.ids[edge] < face.ids[(edge + 1) % size(face.ids)];
-    var rowDistance = (interval[0] + interval[1]) / 2;
-    if (horizontal && face.cell == peer.face.cell)
-        rowDistance = kPairedRowStation(face, edge, interval, peer, d);
     var holes = [];
-    for (var i = 0; i < d.seamEyeletCount; i += 1)
+    for (var i = 0; i < size(layout.centers); i += 1)
     {
-        const fraction = (2 * i + (firstSide ? 0.5 : 1.5)) / (2 * d.seamEyeletCount);
-        const distance = horizontal ? rowDistance :
-            (ascending ? interval[0] + length * fraction : interval[1] - length * fraction);
-        const delta = horizontal ? (i - (d.seamEyeletCount - 1) / 2) * pitch * row : vector(0, 0, 0);
-        const base = p0 + distance * ev;
-        const center = base + targetDepth * u + delta;
+        const center = layout.centers[i];
         const partId = id + ("eyelet" ~ i);
         if (d.projectEyeletTabs)
         {
-            const neckBase = base + dot(delta, ev) * ev;
-            const neckDepth = targetDepth + dot(delta, u);
-            const neck = kRectangle(neckBase, ev, u, -radius, radius, neckDepth, gap + d.overlap / mm);
+            const base = p0 + dot(center - p0, ev) * ev;
+            const neckDepth = dot(center - base, u);
+            const neck = kRectangle(base, ev, u, -radius, radius, min(neckDepth, gaps[edge] + d.overlap / millimeter),
+                max(neckDepth, gaps[edge] + d.overlap / millimeter));
             kExtrudePoly(context, partId + "neck", neck, face.n, face.t);
         }
-        const collar = d.projectEyeletTabs ? 0 : d.eyeletCollarHeight / mm;
+        const collar = d.projectEyeletTabs ? 0 : d.eyeletCollarHeight / millimeter;
         kCylinder(context, partId + "tip", center, face.n, radius, face.t + collar);
-        const ventilationR = d.ventD / mm / 2;
-        if (ventilationR > 0 && norm(center - kCentroid(kInset(face.pts, gaps, face.c))) < ventilationR + d.seamEyeletHoleD / mm / 2 + d.ligament / mm)
-            throw regenError("A lacing eyelet leaves insufficient ligament to a ventilation hole.", ["ventD", "seamEyeletDepth"]);
-        const rib = d.ribs ? d.ribH / mm : 0;
-        holes = append(holes, { "center" : center, "keepoutCenter" : center, "keepoutRadius" : d.seamEyeletHoleD / mm / 2,
-            "start" : center, "axis" : face.n, "depth" : face.t + max(collar, rib) });
+        const ventilationR = d.ventD / millimeter / 2;
+        if (ventilationR > 0 && norm(center - kCentroid(kInset(face.pts, gaps, face.c))) < ventilationR + d.seamEyeletHoleD / millimeter / 2 + d.ligament / millimeter)
+            throw regenError("An eyelet hole reaches a ventilation-hole ligament. Reduce holes or change spacing/inset.", ["ventD", "seamEyeletDepth", "connectionHolePitch"]);
+        for (var old in holes)
+            if (norm(center - old.center) < d.seamEyeletW / millimeter + d.clearance / millimeter - 1e-6)
+                throw regenError("Eyelet collars overlap. Increase Eyelet spacing or reduce collar diameter.", ["connectionHolePitch", "seamEyeletW"]);
+        holes = append(holes, { "center" : center, "keepoutCenter" : center, "keepoutRadius" : d.seamEyeletHoleD / millimeter / 2,
+            "start" : center, "axis" : face.n, "depth" : face.t + max(collar, d.ribs ? d.ribH / millimeter : 0),
+            "sharedLevel" : layout.sharedLevel });
     }
     return holes;
+}
+
+// Feasibility is solved with polygon half-planes, before creating any CAD body.
+// Both end collars contain the full row because the trimmed panel is convex.
+function kEyeletRegion(face is map, edge is number, gaps is array, pitch is number, d is map) returns array
+{
+    const p0 = face.pts[edge];
+    const ascending = face.ids[edge] < face.ids[(edge + 1) % size(face.ids)];
+    const localEdge = normalize(face.pts[(edge + 1) % size(face.pts)] - p0);
+    const row = d.connectionLayout == KConnectionLayout.HORIZONTAL ? kConnectionRowDirection(face) : (ascending ? localEdge : -localEdge);
+    const half = (d.seamEyeletCount - 1) * pitch / 2;
+    const radius = d.seamEyeletW / millimeter / 2;
+    const u = kEdgeInward(face.pts, edge, face.c);
+    if (d.projectEyeletTabs)
+    {
+        var interval = [radius + d.clearance / millimeter, norm(face.pts[(edge + 1) % size(face.pts)] - p0) - radius - d.clearance / millimeter];
+        for (var e = 0; e < size(face.pts); e += 1)
+        {
+            if (e == edge)
+                continue;
+            const inward = kEdgeInward(face.pts, e, face.c);
+            const slope = dot(localEdge, inward);
+            for (var w in [gaps[edge], gaps[edge] + d.overlap / millimeter])
+            {
+                const need = gaps[e] + d.clearance / millimeter + radius * abs(dot(localEdge, inward)) +
+                    half * abs(dot(row, localEdge) * dot(localEdge, inward)) - dot(p0 + w * u - face.pts[e], inward);
+                if (abs(slope) < 1e-9)
+                {
+                    if (need > 1e-7)
+                        return [];
+                }
+                else if (slope > 0)
+                    interval[0] = max(interval[0], need / slope);
+                else
+                    interval[1] = min(interval[1], need / slope);
+            }
+        }
+        if (interval[1] < interval[0] + 1e-5)
+            return [];
+        const target = -d.seamEyeletDepth / millimeter + radius;
+        return [p0 + interval[0] * localEdge + target * u, p0 + interval[1] * localEdge + target * u];
+    }
+    var region = face.pts;
+    const margin = radius + max(d.minWall / millimeter, d.roundPanels ? d.cornerR / millimeter : 0);
+    for (var e = 0; e < size(face.pts); e += 1)
+    {
+        const inward = kEdgeInward(face.pts, e, face.c);
+        const setback = gaps[e] + margin + half * abs(dot(row, inward));
+        region = kClipFootprint(region, face.pts[e] + setback * inward, inward);
+        if (size(region) < 3)
+            return [];
+    }
+    region = kClipFootprint(region, p0 + (gaps[edge] + d.seamEyeletDepth / millimeter) * u, u);
+    if (size(region) < 3 || norm(cross(region[1] - region[0], region[2] - region[0])) < 1e-7)
+        return [];
+    return region;
+}
+
+function kClosestOnRegion(region is array, desired is Vector) returns Vector
+{
+    if (size(region) > 2)
+    {
+        var inside = true;
+        const center = kCentroid(region);
+        for (var e = 0; e < size(region); e += 1)
+            if (dot(desired - region[e], kEdgeInward(region, e, center)) < -1e-7)
+                inside = false;
+        if (inside)
+            return desired;
+    }
+    var best = region[0];
+    for (var e = 0; e < size(region); e += 1)
+    {
+        const delta = region[(e + 1) % size(region)] - region[e];
+        if (dot(delta, delta) < 1e-12)
+            continue;
+        const point = region[e] + max(0, min(1, dot(desired - region[e], delta) / dot(delta, delta))) * delta;
+        if (norm(point - desired) < norm(best - desired))
+            best = point;
+    }
+    return best;
+}
+
+function kRegionLevel(region is array, origin is Vector, direction is Vector) returns array
+{
+    var lo = 1e10;
+    var hi = -1e10;
+    for (var point in region)
+    {
+        const value = dot(point - origin, direction);
+        lo = min(lo, value);
+        hi = max(hi, value);
+    }
+    return [lo, hi];
+}
+
+function kAtLevel(region is array, origin is Vector, direction is Vector, level is number, desired is Vector) returns Vector
+{
+    var points = [];
+    for (var i = 0; i < size(region); i += 1)
+    {
+        const a = region[i];
+        const b = region[(i + 1) % size(region)];
+        const da = dot(a - origin, direction) - level;
+        const db = dot(b - origin, direction) - level;
+        if (abs(da) < 1e-7)
+            points = append(points, a);
+        if (da * db < 0)
+            points = append(points, a + da / (da - db) * (b - a));
+    }
+    if (size(points) == 0)
+        throw regenError("A connection-row datum is outside its feasible region.");
+    var best = points[0];
+    for (var a in points)
+        for (var b in points)
+        {
+            const delta = b - a;
+            if (dot(delta, delta) > 1e-12)
+            {
+                const point = a + max(0, min(1, dot(desired - a, delta) / dot(delta, delta))) * delta;
+                if (norm(point - desired) < norm(best - desired))
+                    best = point;
+            }
+        }
+    return best;
+}
+
+function kEyeletPair(face is map, edge is number, gaps is array, peer is map, firstSide is boolean, d is map) returns map
+{
+    const minimum = max(d.seamEyeletW, d.seamEyeletHoleD + 2 * d.minWall) / millimeter + d.clearance / millimeter;
+    var pitch = d.connectionHolePitch / millimeter;
+    var low = minimum;
+    var high = max(norm(face.pts[(edge + 1) % size(face.pts)] - face.pts[edge]),
+        norm(peer.face.pts[(peer.edge + 1) % size(peer.face.pts)] - peer.face.pts[peer.edge]));
+    if (size(kEyeletRegion(face, edge, gaps, minimum, d)) == 0 || size(kEyeletRegion(peer.face, peer.edge, peer.gaps, minimum, d)) == 0)
+        throw regenError("The requested eyelet count cannot fit either panel even at minimum collar spacing. Reduce count/collar size/inset or enlarge the cell.", ["seamEyeletCount", "seamEyeletW", "seamEyeletDepth"]);
+    if (d.seamEyeletCount > 1)
+    {
+        for (var step = 0; step < 24; step += 1)
+        {
+            const trial = (low + high) / 2;
+            if (size(kEyeletRegion(face, edge, gaps, trial, d)) > 0 && size(kEyeletRegion(peer.face, peer.edge, peer.gaps, trial, d)) > 0)
+                low = trial;
+            else
+                high = trial;
+        }
+        if (d.eyeletSpacingMode == KEyeletSpacing.AUTO)
+            pitch = max(minimum, low - 0.001);
+        if (pitch < minimum - 1e-6 || pitch > low + 1e-6)
+            throw regenError("Eyelet spacing must be between " ~ minimum ~ " and " ~ low ~ " mm for this count and these panels.", ["connectionHolePitch", "seamEyeletCount", "seamEyeletW"]);
+    }
+    const ownRegion = kEyeletRegion(face, edge, gaps, pitch, d);
+    const otherRegion = kEyeletRegion(peer.face, peer.edge, peer.gaps, pitch, d);
+    const p0 = face.pts[edge];
+    const p1 = face.pts[(edge + 1) % size(face.pts)];
+    const ownEv = normalize(p1 - p0);
+    const ownU = kEdgeInward(face.pts, edge, face.c);
+    const other0 = peer.face.pts[peer.edge];
+    const other1 = peer.face.pts[(peer.edge + 1) % size(peer.face.pts)];
+    const otherU = kEdgeInward(peer.face.pts, peer.edge, peer.face.c);
+    const desired = (p0 + p1) / 2 + (d.projectEyeletTabs ? -d.seamEyeletDepth / millimeter + d.seamEyeletW / millimeter / 2 : gaps[edge] + d.seamEyeletDepth / millimeter) * ownU;
+    var center = kClosestOnRegion(ownRegion, desired);
+    const row = d.connectionLayout == KConnectionLayout.HORIZONTAL ? kConnectionRowDirection(face) :
+        (face.ids[edge] < face.ids[(edge + 1) % size(face.ids)] ? ownEv : -ownEv);
+    const ownY = cross(face.n, kConnectionRowDirection(face));
+    const otherY = cross(peer.face.n, kConnectionRowDirection(peer.face));
+    const ownBand = kRegionLevel(ownRegion, face.pts[0], ownY);
+    const otherBand = kRegionLevel(otherRegion, peer.face.pts[0], otherY);
+    const yOffset = face.netPts[0][1] - peer.face.netPts[0][1];
+    const lo = max(ownBand[0], otherBand[0] - yOffset);
+    const hi = min(ownBand[1], otherBand[1] - yOffset);
+    var sharedLevel = false;
+    if (d.connectionLayout == KConnectionLayout.HORIZONTAL && face.cell == peer.face.cell && hi >= lo + 1e-6)
+    {
+        center = kAtLevel(ownRegion, face.pts[0], ownY, (lo + hi) / 2, desired);
+        sharedLevel = true;
+    }
+    else
+    {
+        // Pair physical stations on the real shared edge, independent of net orientation.
+        const ascending = face.ids[edge] < face.ids[(edge + 1) % size(face.ids)];
+        const ownOrigin = ascending ? p0 : p1;
+        const ownDir = ascending ? ownEv : -ownEv;
+        const peerAscending = peer.face.ids[peer.edge] < peer.face.ids[(peer.edge + 1) % size(peer.face.ids)];
+        const otherOrigin = peerAscending ? other0 : other1;
+        const otherDir = normalize((peerAscending ? other1 : other0) - otherOrigin);
+        const ownRange = kRegionLevel(ownRegion, ownOrigin, ownDir);
+        const otherRange = kRegionLevel(otherRegion, otherOrigin, otherDir);
+        const start = max(ownRange[0], otherRange[0]);
+        const end = min(ownRange[1], otherRange[1]);
+        if (end >= start + 1e-6)
+        {
+            var station = (start + end) / 2;
+            if (d.connectionLayout == KConnectionLayout.LEGACY && d.eyeletStagger)
+                station = max(start, min(end, station + (firstSide ? -0.25 : 0.25) * pitch));
+            center = kAtLevel(ownRegion, ownOrigin, ownDir, station, desired);
+        }
+    }
+    var centers = [];
+    for (var i = 0; i < d.seamEyeletCount; i += 1)
+        centers = append(centers, center + (i - (d.seamEyeletCount - 1) / 2) * pitch * row);
+    return { "centers" : centers, "pitch" : pitch, "sharedLevel" : sharedLevel };
 }
 
 // Intersect a convex panel footprint with a half-plane, without new CAD bodies.
@@ -2042,7 +2449,7 @@ function kModifier(context is Context, id is Id, spec is map, panelA is Query, p
         "cSys" : coordSystem(p * mm, spec.ev, a.n), "tight" : true });
     if (abs(ribbonBounds.minCorner[0] / mm) > 1e-5 || abs(ribbonBounds.maxCorner[0] / mm - spec.length) > 1e-5)
         throw regenError("Modifier clipping lost an endpoint. Increase the explicit end margin or reduce depth.", ["modifierStartMargin", "modifierEndMargin"]);
-    kNameBodies(context, ribbon, "MODIFIER_ONLY_NOT_PRINT__crease_" ~ spec.crease.manufacturingId, color(0.95, 0.55, 0.1), d);
+    kNameBodies(context, ribbon, "MODIFIER_ONLY_NOT_PRINT__crease_" ~ spec.crease.manufacturingId, kRoleColor(d, "modifier"), d);
     return ribbon;
 }
 
@@ -2204,19 +2611,29 @@ function kDovetailPair(context is Context, id is Id, cr is map, faces is array, 
     const normal = normalize(cross(across, inside));
     const ga = gaps[cr.a][ia];
     const gb = gaps[cr.b][ib];
+    const rootWidth = max(d.overlap / mm, d.minWall / mm);
     const width = d.dovetailWidth / mm;
     const depth = d.dovetailDepth / mm;
     const wall = d.dovetailWall / mm;
     const clearance = d.dovetailClearance / mm;
     const radius = d.dovetailRadius / mm;
     const neck = width - 2 * depth * tan(d.dovetailAngle);
-    const halfHeight = width / 2 + wall;
-    const maxX = depth + 2 * wall + clearance;
-    const height = halfHeight + max((a.t + clearance + maxX * abs(dot(across, ra.n))) / dot(inside, ra.n),
-                                   (b.t + clearance + maxX * abs(dot(across, rb.n))) / dot(inside, rb.n));
-    var interval = [d.relief / mm + clearance, norm(p1 - p0) - d.relief / mm - clearance - (d.dovetailStop ? wall : 0)];
-    interval = kClipAttachment(interval, ra, ia, gaps[cr.a], p0, ev, ua, ga, d.overlap / mm, radius);
-    interval = kClipAttachment(interval, rb, ib, gaps[cr.b], p0, ev, ub, gb, d.overlap / mm, radius);
+    const cavityY = width / 2 + clearance / tan((90 * degree - d.dovetailAngle) / 2);
+    const halfHeight = cavityY + wall;
+    const maxX = depth + 2 * wall + 2 * clearance;
+    const maleLeft = -2 * wall - 2 * clearance;
+    const maleRight = -wall - 2 * clearance;
+    const femaleLeft = depth + clearance;
+    const femaleRight = depth + clearance + wall;
+    const bedA = (max(-maleLeft * dot(across, ra.n), -maleRight * dot(across, ra.n)) + 0.05) / dot(inside, ra.n);
+    const bedB = (max(-femaleLeft * dot(across, rb.n), -femaleRight * dot(across, rb.n)) + 0.05) / dot(inside, rb.n);
+    const receiverBottom = max(max((a.t + clearance + maxX * abs(dot(across, ra.n))) / dot(inside, ra.n),
+                                   (b.t + clearance + maxX * abs(dot(across, rb.n))) / dot(inside, rb.n)),
+                               max(bedA, bedB) + wall + clearance + 0.05);
+    const height = halfHeight + receiverBottom;
+    var interval = [d.relief / mm, norm(p1 - p0) - d.relief / mm];
+    interval = kClipAttachment(interval, ra, ia, gaps[cr.a], p0, ev, ua, ga, rootWidth, radius);
+    interval = kClipAttachment(interval, rb, ib, gaps[cr.b], p0, ev, ub, gb, rootWidth, radius);
     const assisted = d.dovetailMaterial == KDovetailMaterial.TPU_MALE;
     if (assisted)
     {
@@ -2224,16 +2641,20 @@ function kDovetailPair(context is Context, id is Id, cr is map, faces is array, 
         interval = kClipAnchor(interval, ra, gaps[cr.a], p0, ev, (ga + d.anchorEngagement / mm) * ua,
                                headRadius + d.anchorLigament / mm);
     }
+    interval[0] += clearance;
+    interval[1] -= clearance + (d.dovetailStop ? wall : 0);
     const available = interval[1] - interval[0];
     const count = d.dovetailLayout == KDovetailLayout.CONTINUOUS ? 1 : d.dovetailCount;
     const length = d.dovetailLayout == KDovetailLayout.CONTINUOUS ? available : d.dovetailLength / mm;
-    const occupied = length + 2 * clearance + (d.dovetailStop ? wall : 0);
-    if (length < 3 || available < length || (count > 1 && available / count < occupied + d.dovetailSpacing / mm))
-        throw regenError("Dovetail segments do not fit with receiver and insertion clearance. Reduce count/length or increase cell height.", ["dovetailCount", "dovetailLength", "dovetailSpacing"]);
+    const keyPitch = count > 1 ? (available - length) / (count - 1) : 0;
+    if (length < 3 || available < length || (count > 1 && keyPitch < length + 2 * clearance + d.dovetailSpacing / mm))
+        throw regenError(a.cell != b.cell ? "The module splice does not fit this ring edge. Reduce engagement length or choose a larger diameter/different connector edge." :
+            "Dovetail keys do not fit with receiver clearance. Reduce count/length or enlarge the seam edge.",
+            a.cell != b.cell ? ["moduleEngagementLength", "moduleConnectorEdge", "diameter"] : ["dovetailCount", "dovetailLength", "dovetailSpacing"]);
     var records = [];
     for (var i = 0; i < count; i += 1)
     {
-        const middle = (interval[0] + interval[1]) / 2 + (i - (count - 1) / 2) * available / count;
+        const middle = count == 1 ? (interval[0] + interval[1]) / 2 : interval[0] + length / 2 + i * keyPitch;
         const from = middle - length / 2;
         const origin = p0 + from * ev;
         const joint = origin + height * inside;
@@ -2242,32 +2663,29 @@ function kDovetailPair(context is Context, id is Id, cr is map, faces is array, 
         const femaleId = item + "female";
         const trapezoid = [joint - neck / 2 * inside, joint + depth * across - width / 2 * inside,
                            joint + depth * across + width / 2 * inside, joint + neck / 2 * inside];
-        kExtrudeRounded(context, maleId + "key", trapezoid, ev, length, radius);
-        if (d.dovetailLeadInEnabled)
-            opChamfer(context, maleId + "leadIn", { "entities" : qCapEntity(maleId + "key" + "ext", CapType.START, EntityType.EDGE),
-                "chamferType" : ChamferType.EQUAL_OFFSETS, "width" : d.dovetailLeadIn, "tangentPropagation" : false });
-        kExtrudePoly(context, maleId + "neck", kRectangle(joint, across, inside, -2 * wall - clearance, 0.2, -neck / 2, neck / 2), ev, length);
-        const dockA = kRectangle(joint, across, inside, -2 * wall - clearance, -wall - clearance, -neck / 2, neck / 2);
-        const rootA = kRectangle(origin, ua, ra.n, ga + 0.1, ga + d.overlap / mm, a.t - min(a.t, d.minWall / mm), a.t);
-        kExtrudePoly(context, maleId + "support", kHull(concatenateArrays([rootA, dockA]), normal), ev, length);
-        const male = kJoinBodies(context, maleId + "union", [qBodyType(qCreatedBy(maleId, EntityType.BODY), BodyType.SOLID)]);
+        const rootA = kRectangle(origin, ua, ra.n, ga, ga + rootWidth, a.t - min(a.t, d.minWall / mm), a.t);
+        const profile = { "key" : trapezoid, "ev" : ev, "radius" : radius,
+            "neck" : kRectangle(joint, across, inside, maleLeft, 0.2, -neck / 2, neck / 2),
+            "supports" : kJointSupportProfiles(rootA, origin, across, inside, ra.n, maleLeft, maleRight, height, neck / 2, receiverBottom, wall, clearance, normal) };
+        const male = kMalePrisms(context, maleId, profile, length, vector(0, 0, 0), d.dovetailLeadInEnabled, d);
         const receiverStart = origin - clearance * ev;
         const receiverJoint = joint - clearance * ev;
-        const receiverOuter = kRectangle(receiverJoint, across, inside, -wall, depth + wall, -halfHeight, halfHeight);
+        const receiverOuter = kRectangle(receiverJoint, across, inside, -wall - clearance, depth + clearance + wall, -halfHeight, halfHeight);
         kExtrudeRounded(context, femaleId + "sleeve", receiverOuter, ev, length + 2 * clearance, min(radius, wall / 3));
-        const dockB = kRectangle(receiverJoint, across, inside, depth + 0.7 * wall, depth + wall, -width / 2, width / 2);
-        const rootB = kRectangle(receiverStart, ub, rb.n, gb + 0.1, gb + d.overlap / mm, b.t - min(b.t, d.minWall / mm), b.t);
-        kExtrudePoly(context, femaleId + "support", kHull(concatenateArrays([rootB, dockB]), normal), ev, length + 2 * clearance);
+        const rootB = kRectangle(receiverStart, ub, rb.n, gb, gb + rootWidth, b.t - min(b.t, d.minWall / mm), b.t);
+        const supportsB = kJointSupportProfiles(rootB, receiverStart, across, inside, rb.n, femaleLeft, femaleRight, height, width / 2, receiverBottom, wall, clearance, normal);
+        for (var support = 0; support < size(supportsB); support += 1)
+            kExtrudePoly(context, femaleId + ("support" ~ support), supportsB[support], ev, length + 2 * clearance);
         const female = kJoinBodies(context, femaleId + "union", [qBodyType(qCreatedBy(femaleId, EntityType.BODY), BodyType.SOLID)]);
         var toolProfile = [];
         for (var p in kOutsetConvex(trapezoid, clearance))
             toolProfile = append(toolProfile, p - (clearance + 0.1) * ev);
         kExtrudeRounded(context, item + "cavity", toolProfile, ev, length + 2 * clearance + 0.2, radius + clearance);
         kExtrudePoly(context, item + "mouth", kRectangle(joint - (clearance + 0.1) * ev, across, inside,
-            -wall - 0.1, 0.25, -neck / 2 - clearance, neck / 2 + clearance), ev, length + 2 * clearance + 0.2);
+            -wall - clearance - 0.1, 0.25, -neck / 2 - clearance, neck / 2 + clearance), ev, length + 2 * clearance + 0.2);
         opBoolean(context, item + "socketCut", { "tools" : qUnion([qCreatedBy(item + "cavity" + "ext", EntityType.BODY),
             qCreatedBy(item + "mouth" + "ext", EntityType.BODY)]), "targets" : female, "operationType" : BooleanOperationType.SUBTRACTION });
-        if (d.dovetailStop)
+        if (d.dovetailStop && i == count - 1)
         {
             var stop = [];
             for (var p in receiverOuter)
@@ -2277,27 +2695,19 @@ function kDovetailPair(context is Context, id is Id, cr is map, faces is array, 
         }
         if (size(evaluateQuery(context, male)) != 1 || size(evaluateQuery(context, female)) != 1 || kHasVolumeContact(context, male, female))
             throw regenError("The dovetail halves interfere or a support is disconnected. Adjust angle, clearance or dimensions.");
-        records = append(records, { "male" : male, "female" : female, "middle" : p0 + middle * ev, "length" : length });
+        if (d.jointKeeperD > 0 * mm)
+        {
+            const center = joint + depth / 2 * across + length / 2 * ev;
+            const keeperId = item + "keeper";
+            kCylinder(context, keeperId, center - (halfHeight + 0.1) * inside, inside, d.jointKeeperD / mm / 2, 2 * halfHeight + 0.2);
+            opBoolean(context, item + "keeperCut", { "tools" : qCreatedBy(keeperId + "ext", EntityType.BODY),
+                "targets" : qUnion([male, female]), "operationType" : BooleanOperationType.SUBTRACTION });
+            if (size(evaluateQuery(context, male)) != 1 || size(evaluateQuery(context, female)) != 1)
+                throw regenError("A keeper hole disconnects the joint. Reduce hole diameter or increase connector dimensions.");
+        }
+        records = append(records, { "male" : male, "female" : female, "middle" : p0 + middle * ev, "length" : length, "profile" : profile });
     }
-    var maleBodies = [];
-    var femaleBodies = [];
-    for (var record in records)
-    {
-        maleBodies = append(maleBodies, record.male);
-        femaleBodies = append(femaleBodies, record.female);
-    }
-    // Check sampled axial entry positions in the shared folded datum before
-    // mapping each side back to its own panel. This is not a folding simulation.
-    for (var step = 0; step < 3; step += 1)
-    {
-        const probeId = id + ("entryProbe" ~ step);
-        opPattern(context, probeId, { "entities" : qUnion(maleBodies),
-            "transforms" : [transform(-step / 2 * (length + 2 * clearance) * ev * mm)], "instanceNames" : ["probe"] });
-        const probe = qCreatedBy(probeId, EntityType.BODY);
-        if (kHasVolumeContact(context, probe, qUnion(femaleBodies)))
-            throw regenError("The dovetail insertion samples hit a receiver or stop. Increase key spacing or disable end stops.", ["dovetailSpacing", "dovetailStop"]);
-        opDeleteBodies(context, probeId + "delete", { "entities" : probe });
-    }
+    kInsertionEnvelope(context, id + "insertionCheck", records, a, b, panels[cr.a], panels[cr.b], p0, ev, length + 2 * clearance, d);
     var out = [];
     for (var i = 0; i < size(records); i += 1)
     {
@@ -2314,7 +2724,7 @@ function kDovetailPair(context is Context, id is Id, cr is map, faces is array, 
             kAnchor(context, anchorId, a, keepouts[cr.a], base, currentEv, currentU, ga, false,
                 min((d.hingeControl == KHinge.THICKNESS ? d.hingeT : d.panelT - d.creaseDepth) / mm, 0.8 * a.t), panels[cr.a], d);
             record.male = kJoinBodies(context, transformId + "anchorUnion", [record.male, qBodyType(qCreatedBy(anchorId, EntityType.BODY), BodyType.SOLID)]);
-            kNameBodies(context, record.male, "TPU__dovetail_male__cell_" ~ (a.cell + 1) ~ "__segment_" ~ (i + 1), color(0.15, 0.65, 0.4), d);
+            kNameBodies(context, record.male, "TPU__dovetail_male__cell_" ~ (a.cell + 1) ~ "__segment_" ~ (i + 1), kRoleColor(d, "tpu"), d);
         }
         if (!kHasVolumeContact(context, record.male, panels[cr.a]) || !kHasVolumeContact(context, record.female, panels[cr.b]))
             throw regenError("A dovetail support does not overlap its owning panel.");
@@ -2326,73 +2736,184 @@ function kDovetailPair(context is Context, id is Id, cr is map, faces is array, 
     return out;
 }
 
-function kPairedRowStation(face is map, edge is number, interval is array, peer is map, d is map) returns number
+
+function kModuleJointDefinition(d is map) returns map
 {
-    const mm = millimeter;
-    const other = peer.face;
-    const ownNetEdge = normalize(face.netPts[(edge + 1) % size(face.netPts)] - face.netPts[edge]);
-    const otherNetEdge = normalize(other.netPts[(peer.edge + 1) % size(other.netPts)] - other.netPts[peer.edge]);
-    // Tapered developments can be fan-shaped: the two edge copies then do not
-    // share one horizontal datum without changing the panels. Keep each row
-    // horizontal locally; pair exact levels only for parallel edge copies.
-    if (norm(cross(ownNetEdge, otherNetEdge)) > 1e-6)
-        return (interval[0] + interval[1]) / 2;
-    const p0 = other.pts[peer.edge];
-    const p1 = other.pts[(peer.edge + 1) % size(other.pts)];
-    const ev = normalize(p1 - p0);
-    const u = kEdgeInward(other.pts, peer.edge, other.c);
-    const radius = d.seamEyeletW / mm / 2;
-    const target = kEyeletTargetDepth(other, peer.edge, peer.gaps[peer.edge], d);
-    var otherInterval = [radius + d.clearance / mm, norm(p1 - p0) - radius - d.clearance / mm];
-    const row = kConnectionRowDirection(other);
-    for (var i = 0; i < d.seamEyeletCount; i += 1)
-    {
-        const delta = (i - (d.seamEyeletCount - 1) / 2) * d.connectionHolePitch / mm * row;
-        if (d.projectEyeletTabs)
-            otherInterval = kClipAttachment(otherInterval, other, peer.edge, peer.gaps, p0 + dot(delta, ev) * ev, ev, u,
-                peer.gaps[peer.edge], d.overlap / mm, radius);
-        else
-            otherInterval = kClipAnchor(otherInterval, other, peer.gaps, p0, ev, target * u + delta,
-                radius + max(d.minWall / mm, d.roundPanels ? d.cornerR / mm : 0));
-    }
-    const specs = [{ "face" : face, "edge" : edge, "interval" : interval },
-                   { "face" : other, "edge" : peer.edge, "interval" : otherInterval }];
-    // Compare both feasible row-height bands in the unrotated print datum.
-    const ownGap = d.projectEyeletTabs ? 0 : peer.ownGap;
-    var bands = [];
-    for (var i = 0; i < 2; i += 1)
-    {
-        const entry = specs[i];
-        const pts = entry.face.netPts;
-        const dir = normalize(pts[(entry.edge + 1) % size(pts)] - pts[entry.edge]);
-        const inward = kEdgeInward(pts, entry.edge, kCentroid(pts));
-        const offset = i == 0 ? kEyeletTargetDepth(face, edge, ownGap, d) : target;
-        const y0 = pts[entry.edge][1] + offset * inward[1];
-        const ya = y0 + entry.interval[0] * dir[1];
-        const yb = y0 + entry.interval[1] * dir[1];
-        bands = append(bands, { "lo" : min(ya, yb), "hi" : max(ya, yb), "origin" : y0, "slope" : dir[1] });
-    }
-    const lo = max(bands[0].lo, bands[1].lo);
-    const hi = min(bands[0].hi, bands[1].hi);
-    if (hi < lo - 1e-6)
-        throw regenError("The paired seam rows cannot share a horizontal datum inside both panels. Reduce hole count/inset or enlarge the cell; legacy layout is available.", ["seamEyeletCount", "seamEyeletDepth", "connectionLayout"]);
-    if (abs(bands[0].slope) < 1e-8)
-        return (interval[0] + interval[1]) / 2;
-    return ((lo + hi) / 2 - bands[0].origin) / bands[0].slope;
+    return mergeMaps(d, { "dovetailLayout" : KDovetailLayout.SEGMENTED, "dovetailMaterial" : KDovetailMaterial.RIGID,
+        "dovetailWidth" : d.moduleConnectorWidth, "dovetailLength" : d.moduleEngagementLength,
+        "dovetailDepth" : d.moduleConnectorDepth, "dovetailClearance" : d.moduleFitClearance,
+        "dovetailWall" : d.moduleReceiverWall, "dovetailAngle" : d.moduleFlareAngle,
+        "dovetailRadius" : min(0.3 * millimeter, d.moduleReceiverWall / 3), "dovetailCount" : 1,
+        "dovetailLeadInEnabled" : d.moduleLeadInEnabled, "dovetailLeadIn" : d.moduleLeadIn,
+        "dovetailStop" : d.moduleRetention == KModuleRetention.STOP,
+        "jointKeeperD" : d.moduleRetention == KModuleRetention.CORD ? d.moduleKeeperD : 0 * millimeter });
 }
 
-function kEyeletTargetDepth(face is map, edge is number, gap is number, d is map) returns number
+function kJointValidation(d is map)
 {
-    const radius = d.seamEyeletW / millimeter / 2;
-    if (d.projectEyeletTabs)
-        return -d.seamEyeletDepth / millimeter + radius;
-    var inset = d.seamEyeletDepth / millimeter;
-    if (d.connectionLayout == KConnectionLayout.HORIZONTAL)
+    const neck = d.dovetailWidth - 2 * d.dovetailDepth * tan(d.dovetailAngle);
+    const cornerLoss = d.dovetailRadius * (1 / tan((90 * degree - d.dovetailAngle) / 2) - 1);
+    const capture = (d.dovetailWidth - neck) / 2 - cornerLoss - d.dovetailClearance;
+    if (neck < 2 * d.minWall || capture < 0.2 * millimeter || d.dovetailWall < d.minWall)
+        throw regenError("Joint neck, receiver wall or rounded undercut is too small. Increase width/wall or adjust depth, flare angle and fit clearance.");
+    const split = d.manufacturingMode == KManufacturing.MULTI || d.manufacturingMode == KManufacturing.MULTI_MODIFIERS;
+    if (d.dovetailMaterial == KDovetailMaterial.TPU_MALE && !split)
+        throw regenError("A TPU-assisted dovetail requires a PLA/TPU manufacturing mode.", ["manufacturingMode", "dovetailMaterial"]);
+    if (d.dovetailLeadInEnabled && d.dovetailLeadIn >= min(d.dovetailRadius, d.dovetailWall / 3))
+        throw regenError("Insertion chamfer must be smaller than the corner radius and one-third of receiver wall thickness.");
+}
+
+function kIsModuleSplice(cr is map, faces is array, d is map) returns boolean
+{
+    const a = faces[cr.a];
+    const b = faces[cr.b];
+    if (a.cap || b.cap || a.cell == b.cell)
+        return false;
+    const i = a.ids[cr.ia] % d.sides;
+    const j = a.ids[(cr.ia + 1) % size(a.ids)] % d.sides;
+    const first = d.moduleConnectorEdge;
+    const second = (first + 1) % d.sides;
+    return (i == first && j == second) || (j == first && i == second);
+}
+
+function kShiftPoints(points is array, delta is Vector) returns array
+{
+    var shifted = [];
+    for (var point in points)
+        shifted = append(shifted, point + delta);
+    return shifted;
+}
+
+// All male components are parallel prisms. Extending these exact profiles by
+// the withdrawal distance gives their full translational sweep, not samples.
+// The unchamfered key is a conservative envelope when a lead-in is enabled.
+function kMalePrisms(context is Context, id is Id, profile is map, length is number, shift is Vector, leadIn is boolean, d is map) returns Query
+{
+    kExtrudeRounded(context, id + "key", kShiftPoints(profile.key, shift), profile.ev, length, profile.radius);
+    if (leadIn)
+        opChamfer(context, id + "leadIn", { "entities" : qCapEntity(id + "key" + "ext", CapType.START, EntityType.EDGE),
+            "chamferType" : ChamferType.EQUAL_OFFSETS, "width" : d.dovetailLeadIn, "tangentPropagation" : false });
+    kExtrudePoly(context, id + "neck", kShiftPoints(profile.neck, shift), profile.ev, length);
+    for (var i = 0; i < size(profile.supports); i += 1)
+        kExtrudePoly(context, id + ("support" ~ i), kShiftPoints(profile.supports[i], shift), profile.ev, length);
+    return kJoinBodies(context, id + "union", [qBodyType(qCreatedBy(id, EntityType.BODY), BodyType.SOLID)]);
+}
+
+function kReferenceCopy(context is Context, id is Id, bodies is Query, face is map) returns Query
+{
+    opPattern(context, id, { "entities" : bodies, "transforms" : [transform(vector(0, 0, 0) * millimeter)], "instanceNames" : ["reference"] });
+    const copy = qCreatedBy(id, EntityType.BODY);
+    const referenceSystem = coordSystem(face.referencePts[0] * millimeter, normalize(face.referencePts[1] - face.referencePts[0]), face.referenceN);
+    const currentSystem = coordSystem(face.pts[0] * millimeter, normalize(face.pts[1] - face.pts[0]), face.n);
+    opTransform(context, id + "toReference", { "bodies" : copy, "transform" : toWorld(referenceSystem) * fromWorld(currentSystem) });
+    return copy;
+}
+
+function kInsertionEnvelope(context is Context, id is Id, records is array, a is map, b is map, panelA is Query, panelB is Query,
+                            p0 is Vector, ev is Vector, travel is number, d is map)
+{
+    var swept = [];
+    var fixed = [];
+    for (var i = 0; i < size(records); i += 1)
     {
-        const u = kEdgeInward(face.pts, edge, face.c);
-        const extent = (d.seamEyeletCount - 1) / 2 * d.connectionHolePitch / millimeter;
-        const ligament = max(d.minWall / millimeter, d.roundPanels ? d.cornerR / millimeter : 0);
-        inset = max(inset, radius + ligament + extent * abs(dot(kConnectionRowDirection(face), u)));
+        const record = records[i];
+        swept = append(swept, kMalePrisms(context, id + ("sweptKey" ~ i), record.profile,
+            record.length + travel, -travel * ev, false, d));
+        fixed = append(fixed, record.female);
     }
-    return gap + inset;
+    const movingPanel = kReferenceCopy(context, id + "movingPanel", panelA, a);
+    const fixedPanel = kReferenceCopy(context, id + "fixedPanel", panelB, b);
+    fixed = append(fixed, fixedPanel);
+    // A bounding prism conservatively contains the whole moving owner panel,
+    // including ribs, collars and flush TPU anchors. Holes/fillets are ignored.
+    const n = a.referenceN;
+    const y = cross(n, ev);
+    const bounds = evBox3d(context, { "topology" : movingPanel, "cSys" : coordSystem(p0 * millimeter, ev, n), "tight" : true });
+    const lo = bounds.minCorner / millimeter;
+    const hi = bounds.maxCorner / millimeter;
+    kExtrudePoly(context, id + "sweptOwner", kRectangle(p0 + lo[2] * n, ev, y, lo[0] - travel, hi[0], lo[1], hi[1]), n, hi[2] - lo[2]);
+    swept = append(swept, qCreatedBy(id + "sweptOwner" + "ext", EntityType.BODY));
+    if (kHasVolumeContact(context, qUnion(swept), qUnion(fixed)))
+        throw regenError("The continuous insertion envelope reaches the mating receiver, support or panel. Increase key spacing/clearance or change joint size/placement; lacing avoids a rigid sliding assembly path.");
+    opDeleteBodies(context, id + "cleanup", { "entities" : qBodyType(qCreatedBy(id, EntityType.BODY), BodyType.SOLID) });
+}
+
+function kDatumName(context is Context, entities is Query, name is string, description is string)
+{
+    setProperty(context, { "entities" : entities, "propertyType" : PropertyType.NAME, "value" : name });
+    setProperty(context, { "entities" : entities, "propertyType" : PropertyType.DESCRIPTION, "value" : description });
+}
+
+function kCoordinateDatum(context is Context, id is Id, origin is Vector, x is Vector, z is Vector, owner is Query, name is string, description is string)
+{
+    opMateConnector(context, id, { "coordSystem" : coordSystem(origin * millimeter, x, z), "owner" : owner });
+    kDatumName(context, qCreatedBy(id, EntityType.BODY), name, description);
+}
+
+function kTwoDigits(value is number) returns string
+{
+    return (value < 10 ? "0" : "") ~ value;
+}
+
+function kDatums(context is Context, id is Id, faces is array, creases is array, centers is array, owners is array, d is map)
+{
+    kCoordinateDatum(context, id + "master", vector(0, 0, 0), vector(1, 0, 0), vector(0, 0, 1), qNothing(),
+        "KRESLING_MASTER_ORIGIN__AXIS_Z", "Folded reference coordinates. +Z is the longitudinal axis; +X and +Y match the input offset directions. This is a real mate connector.");
+    opPlane(context, id + "printBed", { "plane" : plane(vector(0, 0, 0) * millimeter, vector(0, 0, 1), vector(1, 0, 0)),
+        "width" : 60 * millimeter, "height" : 60 * millimeter });
+    kDatumName(context, qCreatedBy(id + "printBed", EntityType.BODY), "PRINT_BED_XY",
+        "Actual construction plane at Z=0. Net rotation is about +Z; the panel outer reference surfaces lie in this plane.");
+    if (d.showCellDatums)
+        for (var cell = 0; cell < d.cells; cell += 1)
+            kCoordinateDatum(context, id + ("cellBase" ~ cell), centers[cell], vector(1, 0, 0), vector(0, 0, 1), qNothing(),
+                "CELL_BASE_DATUM_" ~ kTwoDigits(cell + 1) ~ "__FOLDED_REFERENCE", "Reference cell-base center in assembled coordinates. This datum remains in the folded reference frame in Net mode.");
+    for (var cr in creases)
+    {
+        const a = faces[cr.a];
+        const b = faces[cr.b];
+        if (a.cap || b.cap)
+            continue;
+        const seam = a.cell == b.cell && abs(a.order - b.order) == 2 * d.sides - 1;
+        const moduleInterface = d.manufacturingMode == KManufacturing.MODULAR && kIsModuleSplice(cr, faces, d);
+        if (!seam && !moduleInterface)
+            continue;
+        const reference = kReferenceFace(a);
+        const ascending = a.ids[cr.ia] < a.ids[(cr.ia + 1) % size(a.ids)];
+        const p0 = reference.pts[ascending ? cr.ia : (cr.ia + 1) % size(reference.pts)];
+        const p1 = reference.pts[ascending ? (cr.ia + 1) % size(reference.pts) : cr.ia];
+        const dir = normalize(p1 - p0);
+        const tag = seam ? "NET_SEAM_DATUM_" ~ kTwoDigits(a.cell + 1) : "MODULE_INTERFACE_" ~ kTwoDigits(min(a.cell, b.cell) + 1);
+        for (var side = 0; side < 2; side += 1)
+        {
+            const face = side == 0 ? a : b;
+            const point = kReferencePoint(face, (p0 + p1) / 2);
+            const z = normalize(kReferencePoint(face, (p0 + p1) / 2 + dir) - point);
+            const sideId = id + (tag ~ (side == 0 ? "A" : "B"));
+            kCoordinateDatum(context, sideId, point, face.n, z, owners[side == 0 ? cr.a : cr.b],
+                tag ~ (side == 0 ? "__A" : "__B"), "True mate connector carried by its owner. +Z follows low-to-high shared vertex ID: insert the male in +Z from the negative end. These frames separate with the print layout.");
+        }
+    }
+}
+
+function kJointSupportProfiles(root is array, origin is Vector, across is Vector, inside is Vector, normal is Vector,
+                               left is number, right is number, height is number, top is number,
+                               receiverBottom is number, wall is number, clearance is number, profileNormal is Vector) returns array
+{
+    var xmin = 1e10;
+    var xmax = -1e10;
+    var ymin = 1e10;
+    for (var point in root)
+    {
+        xmin = min(xmin, dot(point - origin, across));
+        xmax = max(xmax, dot(point - origin, across));
+        ymin = min(ymin, dot(point - origin, inside));
+    }
+    const bed = (max(-left * dot(across, normal), -right * dot(across, normal)) + 0.05) / dot(inside, normal);
+    const route = max(bed, min(ymin, receiverBottom - clearance - wall));
+    if (route + wall > receiverBottom - clearance + 1e-6)
+        throw regenError("A joint support cannot clear the bed and receiver. Reduce receiver wall/depth or change the flare angle; support standoff is derived.");
+    const foot = kRectangle(origin, across, inside, xmin, xmax, route, route + wall);
+    return [kHull(concatenateArrays([root, foot]), profileNormal),
+        kRectangle(origin, across, inside, min(left, xmin), max(right, xmax), route, route + wall),
+        kRectangle(origin, across, inside, left, right, route, height + top)];
 }
