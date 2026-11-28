@@ -83,7 +83,7 @@ No claim is made that a valid mesh proves a valid Onshape B-rep, a printable hin
 7. Change side count and cell count, turn alternation on/off, change seam, switch profiles, and return to defaults. Reconfirm regeneration and identity of this feature's own result without modifying pre-existing parts.
 8. Export only the intended solid and inspect it in the target slicer for manifold status, wall generation, layer count, bridging and support. Print and cycle a coupon before extending the structure.
 
-Source SHA-256 (current source): `68a8bd420603bfcbe280a44575cf18c4fef7279dd3596a2e7f215418c050e677`.
+Source SHA-256 (current source): `3ed642fbd30c45037036fda6a323f31c1df84e268a46fa3184f2639a37d50f87`.
 
 ## Follow-up from user-provided Onshape compiler diagnostics
 
@@ -161,3 +161,7 @@ Local validation:
 Each recorded row explicitly says Onshape regeneration was not run and physical assembly was not tested. Mesh corner arcs and circles are tessellated. Native datum creation and the optional Onshape chamfer have only had API/schema review. Continuous local insertion envelopes do not prove whole-structure motion or assembly. The source uses exact Onshape bodies for interference and material reservation; these numerical tests do not execute the FeatureScript. No physical retention, fatigue, strength or medical claim follows from these results.
 
 For Onshape acceptance: compile the whole file; try 1/2/3/4 eyelets in Auto and Manual at the guide dimensions; inspect normal through-bores and collar counts in both modes; inspect a segmented and continuous closure, entry chamfer, end stop and TPU male; generate two/three separate modules in Folded and spaced Net layouts; verify keeper holes, module count, clearances and named native references. The unspaced keyed net must reject with the documented layout message. Calibrate a physical joint/hinge coupon before any functional use.
+
+## Display-name update
+
+The feature display name is now **Kressling V3**, as requested. This changes only the Feature Type Name annotation and matching current documentation; the exported feature identifier, parameters and geometry are unchanged. The source guard and whitespace checks pass. Geometry tests are not repeated for this text-only change.

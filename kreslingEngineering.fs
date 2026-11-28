@@ -317,7 +317,7 @@ const K_MANUFACTURING_DEFAULTS = {
     "colorManufacturingRoles" : true
 };
 
-annotation { "Feature Type Name" : "Codex Kresling V3",
+annotation { "Feature Type Name" : "Kressling V3",
     "Feature Type Description" : "Faceted design states and exact cut nets; not a rigid-folding simulation" }
 export const kreslingEngineering = defineFeature(function(context is Context, id is Id, definition is map)
 precondition

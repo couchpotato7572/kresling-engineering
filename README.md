@@ -9,7 +9,7 @@ A parametric FeatureScript generator for folded Kresling design states and match
 1. Open [kreslingEngineering.fs](kreslingEngineering.fs) and copy the **entire file**.
 2. Create a Feature Studio in your Onshape document.
 3. Click inside its code editor, select all starter text, and replace it with the copied source. The single `FeatureScript 2144;` header must be on line 1.
-4. Click **Commit**, then add **Codex Kresling V3** to a Part Studio through the custom-feature menu.
+4. Click **Commit**, then add **Kressling V3** to a Part Studio through the custom-feature menu.
 5. Choose **Folded solid** or **Printable net**. Keep all other settings identical when generating a matching pair.
 
 Start with the defaults: six sides, 60 mm circumdiameter, one 30 mm cell, 75° twist, 1.2 mm panels, and 0.4 mm hinge webs.

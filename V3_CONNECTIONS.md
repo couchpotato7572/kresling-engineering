@@ -1,6 +1,6 @@
 # V3 connection revision
 
-The complete source is [kreslingEngineering.fs](kreslingEngineering.fs). Replace the **entire** Feature Studio editor, including its starter header, with that file and Commit. It retains the supplied **Codex Kresling V3** name and the supplied role-color presets/custom RGB controls. Email headers and quoted older scripts in the upload are not part of the source.
+The complete source is [kreslingEngineering.fs](kreslingEngineering.fs). Replace the **entire** Feature Studio editor, including its starter header, with that file and Commit. The feature is named **Kressling V3** and retains the supplied role-color presets/custom RGB controls. Email headers and quoted older scripts in the upload are not part of the source.
 
 Onshape compilation and Parasolid regeneration have **not** been performed for this revision. The checks below use independent numerical/mesh geometry. They do not establish physical assembly, strength, fatigue life or medical suitability.
 
