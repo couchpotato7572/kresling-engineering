@@ -25,7 +25,11 @@ jobs:
         run: python check_featurescript_source.py
       - name: Verify existing geometry regression cases
         run: python verify_geometry.py
-      - name: Verify manufacturing solids, seam refinements and material partitioning
-        run: python -m unittest verify_manufacturing verify_refinements -v
+      - name: Verify single-material solids and connection prototypes
+        run: python -m unittest verify_refinements -v
+      - name: Verify all single-material closure prototypes
+        run: python verify_single_material.py
       - name: Verify V3 eyelet and module connection matrix
         run: python verify_connections_v3.py
+      - name: Benchmark numerical planning and broad-phase candidates
+        run: python benchmark_regeneration.py

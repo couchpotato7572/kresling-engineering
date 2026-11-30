@@ -31,6 +31,7 @@ def check(path=Path(__file__).with_name('kreslingEngineering.fs')):
     assert '"keepTools" : true' in source
     assert 'MODIFIER_ONLY_NOT_PRINT__crease_' in source
     assert 'definition = mergeMaps(K_MANUFACTURING_DEFAULTS, definition)' in source
+    assert not re.search(r'\b(?:TPU|tpu\w*|MULTI|MULTI_MODIFIERS|KAnchorProfile|KDovetailMaterial)\b', source), 'Obsolete multi-material implementation remains'
     assert 'row.cellTwist' in source and 'hit["type"]' in source
     print(f'Source checks passed: {len(scalar + typed)} unique parameter IDs, {len(definitions)} complete helpers. Onshape compilation is still required.')
 

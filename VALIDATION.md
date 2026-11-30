@@ -1,6 +1,35 @@
 # Validation report
 
-Date: 27 November 2026. Source: `kreslingEngineering.fs`, pinned to FeatureScript 2144 and standard library 2144.0.
+Date: 30 November 2026. Complete source: [kreslingEngineering.fs](kreslingEngineering.fs), pinned to FeatureScript 2144 and standard library 2144.0. Display name: **Kressling V3**.
+
+**No Onshape compilation, Parasolid regeneration, measured Onshape timing, Bambu import/slicing or physical assembly has been performed for this revision.** The tests below execute independent Python geometry, not FeatureScript. They cannot prove FeatureScript type correctness, CAD-kernel behavior, spring deformation, retention or medical suitability.
+
+## Current single-material revision: checks actually run
+
+| Check | Local result |
+|---|---|
+| Source guards | Pass: 144 unique parameter IDs, 79 complete local helpers, balanced delimiters, two pinned imports, reserved-name checks and no obsolete multi-material source paths. Not a compiler. |
+| Core regression | 13 designs pass in Folded and Net; five intentionally invalid designs reject. See the matrix below. |
+| `verify_refinements` | 12 methods pass: rigid maps, rotations, full-length modifiers, normal bore axes, rounded dovetails, walls, continuous rails, stops and invalid dimensions. |
+| `verify_single_material.py` | Nine methods pass: six additional closure families, two/three alternating modules, countersinks, multiple stations, swapped/reversed joints, separated coupons, a 144-panel net, integral webs and modifiers. |
+| `verify_connections_v3.py` | Eight methods pass, with 180 recorded configurations including 12 intended unspaced keyed-net rejections. Eyelet counts include 1–6 and 8, Auto/Manual, compact spacing, taper, normal/horizontal rows, projecting tabs, segmented/continuous dovetails and keyed/laced modules. |
+| Python syntax / whitespace | Python compilation and `git diff --check` pass. |
+
+Total connection/refinement methods: **29**, with parameterized subcases. [closure_validation_results.json](closure_validation_results.json) records 24 new mechanical-closure states; [connection_validation_results.json](connection_validation_results.json) records 180 eyelet/dovetail/module states. Additional assertions, including coupons and continuous pin insertion, run in the suites rather than adding JSON rows. Every JSON record states that Onshape and physical tests were not performed.
+
+The independent mechanical checks cover nominal body validity, connected owners, positive attachment, mating clearance, interference with unrelated panels/hinges, module separation, snap-tip clearance/engagement dimensions, and one continuous pin for coaxial stations. The pin's entire local shaft/head translation is checked against its mating hardware. Existing dovetails retain continuous local swept-profile and conservative owner-prism checks. These do **not** prove a whole-tube assembly path or elastic snap/strap/detent movement. Optional chamfer/reference operations received API/schema review; the numerical reference uses a conservative unchamfered pin/key envelope where stated.
+
+## Performance evidence
+
+[performance_results.json](performance_results.json) contains five-sample median timings for the paired **Python eyelet planner**, comparing the former unconditional search with the manual fast path and shared pair pitch. Before/after centers agree within 1e-8 mm. The latest recorded run measured about **17.5 → 4.3 ms manual** and **18.6 → 12.3 ms automatic**. Timings vary with host load; these are not Onshape regeneration results.
+
+For the 12-sided, six-cell reference model, conservative panel bounds reduce 10,296 possible pairs to 980 exact-test candidates. The test independently checks enclosure and zero mesh-volume intersection for skipped pairs. A source API-call inventory for six eyelets drops from 54 to nine sketch/extrude/delete/cut/union calls. This inventory is not a wall-clock speedup measurement. Exact candidate collision checks, attachment and connectivity validation remain enabled.
+
+The benchmark restores the former planner search in a Python AST and runs both paths against identical geometry. It does not require an old checkout and does not benchmark an Onshape document.
+
+## Changes and compatibility
+
+The existing panel/ring math and cut development remain. The current revision removes the former multi-material modes, anchors, per-material UI/color controls and material-assignment paths. Their historical tests/previews were removed; single-material core/modifier coverage was retained and expanded. Older multi-material reports in git history do not describe this output. [V3_CONNECTIONS.md](V3_CONNECTIONS.md) documents all eight closures, module methods, revised controls, datum frames and migration. [MANUFACTURING.md](MANUFACTURING.md) covers the nonprinting modifier workflow.
 
 ## What was actually checked
 
@@ -14,7 +43,7 @@ Date: 27 November 2026. Source: `kreslingEngineering.fs`, pinned to FeatureScrip
 
 These are selected-state checks. They are not a sweep over the entire UI domain or the mechanical motion path. Mesh intersection checks use a 1e-7 mm³ numerical threshold. The FeatureScript instead uses Onshape `evCollision`, including unintended touching contacts, and requires positive-volume hinge attachment; the two kernels can disagree near tolerances.
 
-## Results
+## Core geometry regression results
 
 13 representative designs passed in both modes: **26 single-component mesh solids**. Five intentionally invalid designs were rejected. No unexpected verification failures occurred in the final run.
 
@@ -49,119 +78,32 @@ The `caps_holes_ribs` case includes both 2 mm end plates, 6 mm plate holes, 3 mm
 
 Additional exploratory checks before the final matrix covered the original 25° configuration and 60°, 65°, 90°, 100°, 120° and 150° one-cell configurations with the default material dimensions. These are exploratory results, not a guarantee that every high-twist combination is feasible.
 
-## Reproduce the independent checks
+## Reproduce
 
-Use Python 3.12 or a compatible Python with the listed packages:
+See the complete commands in [README.md](README.md). Install [requirements-validation.txt](requirements-validation.txt), then run the source guard, core regression, refinement suite, single-material suite, V3 connection suite and benchmark. `make_closure_preview.py` and `make_refinement_preview.py` generate independent calculated illustrations; neither is an Onshape screenshot.
 
-```bash
-python -m venv /tmp/kresling-validation
-/tmp/kresling-validation/bin/pip install -r requirements-validation.txt
-/tmp/kresling-validation/bin/python verify_geometry.py
-MPLCONFIGDIR=/tmp/kresling-mpl XDG_CACHE_HOME=/tmp/kresling-cache /tmp/kresling-validation/bin/python make_preview.py
-```
+The reference uses 48-sided circle meshes, tessellated corner arcs and a positional simplification tolerance of 1e-5 mm. Connectivity excludes only components below 1e-7 mm³. Coincident-surface Boolean residue is bounded by mesh surface area times four positional tolerances; that numerical bound is not a designed gap. Analytic Onshape geometry may classify near-tolerance contacts differently.
 
-Run from the extracted package directory. The verification script recreates JSON results and the meshes needed by the preview script. It exits unsuccessfully if a case unexpectedly fails or an invalid design is unexpectedly accepted. The runtime used to prepare this package already supplied NumPy and Matplotlib; Shapely and Manifold were installed in a temporary dependency directory.
+## Compiler corrections retained
 
-## Not verified here
+Earlier user-reported parser errors led to these source fixes:
 
-- Compilation against Onshape's actual pinned 2144 library.
-- Feature dialog rendering and standard-library behavior in that version.
-- Parasolid B-rep regeneration, analytic fillets, transient query behavior, exact collision classification, or export from Onshape.
-- Arbitrary side counts, dimensions, cell schedules, or all combinations of optional features.
-- Strain, neutral-axis bend allowance, compliant motion, fatigue, creep, print bridging, slicer paths, load capacity, pressure distribution, locking, or medical use.
+- Reserved member access `hit.type` became `hit["type"]`.
+- The custom schedule parameter became `cell.cellTwist`, avoiding a duplicate global `twist` ID.
+- Reserved local name `box` became `ribbonBounds`.
+- `onshape/std/chamfertype.gen.fs` is explicitly imported at 2144.0 so `ChamferType.EQUAL_OFFSETS` is available.
 
-No claim is made that a valid mesh proves a valid Onshape B-rep, a printable hinge, or a functional splint.
+The static guards cover these known issues; they do not establish successful recompilation. Replace the **entire** Feature Studio editor, including its starter header, so `FeatureScript 2144;` occurs exactly once on line 1 and both imports remain.
 
-## Onshape acceptance checklist
+## Remaining acceptance work
 
-1. Paste the entire source into a new Feature Studio and commit. Resolve any compiler diagnostics before using the feature. Do not infer successful compilation from this report.
-2. Create the default folded model and verify exactly one solid in the Parts list. Inspect the slit and every visible hinge, and use section views to inspect inner-side connections.
-3. Change only Generate to Printable net. Confirm one printable solid; guide sketches may add non-solid reference entities. Verify both mountain and valley guide groups and inspect valley-side bridge spans.
-4. Reproduce the basic, extended and tapered examples in `ENGINEERING_GUIDE.md`, in both modes. Confirm the same panel dimensions and appropriate intentional relief cuts.
-5. Separately enable plates/holes, reinforcement, rounding, and tabs with the dimensions listed above. Verify body count, minimum ligaments and hinge attachments after each change. Combine options only after checking them separately.
-6. Exercise the invalid settings. A regeneration error is the intended outcome; no disconnected partial result should be accepted. Increasing twist above a polygon sector is now allowed, so use an actually invalid range or an interfering geometry rather than relying on the original sector-angle rule.
-7. Change side count and cell count, turn alternation on/off, change seam, switch profiles, and return to defaults. Reconfirm regeneration and identity of this feature's own result without modifying pre-existing parts.
-8. Export only the intended solid and inspect it in the target slicer for manifold status, wall generation, layer count, bridging and support. Print and cycle a coupon before extending the structure.
+1. Compile the complete source in Onshape against the pinned library; resolve actual diagnostics. Check default Folded and Net, then the basic/extended/tapered examples and invalid inputs.
+2. Exercise each closure and the coupon option; inspect mate alignment, exact solid count, keeper holes, release access, clearance and connected owners. Try 1/2/3/4/5/6/8 eyelets where they fit. Check vents remain open after mounting hardware.
+3. Generate two/three modules with every connector, assembled Folded and spaced Net. Unspaced mechanical module nets must reject. Inspect continuous pins, swap/reverse controls, entry chamfers, countersinks and native datum entities.
+4. Benchmark actual document regeneration before/after under identical Onshape settings, including a larger model. No Onshape timing is inferred from Python tests.
+5. Inspect full modifier coverage, continuity and body separation, then actually export/import into the installed Bambu Studio version. Native references and modifiers are not printed material.
+6. Print same-material fit/flexure coupons on a fixture. Test assembly/disassembly, pin retainers, snap/strap/detent release, fatigue, support removal, creep and accidental opening before a full nonclinical prototype. Compression still redesigns panels; it does not simulate a folding path.
 
-Source SHA-256 (current source): `3ed642fbd30c45037036fda6a323f31c1df84e268a46fa3184f2639a37d50f87`.
+Whole-assembly motion, arbitrary parameter combinations, neutral-axis allowance, printability, pressure distribution, load capacity and clinical suitability remain unverified. This CAD prototype must not be treated as a validated medical device.
 
-## Follow-up from user-provided Onshape compiler diagnostics
-
-The supplied compiler log identified a genuine FeatureScript syntax error in the source: dot access `hit.type` used the reserved keyword `type`. All three occurrences now use `hit["type"]`. This fixes the source-level cause of the reported errors at the collision helper.
-
-The log also reports `FeatureScript` at line 4 and the collision-helper error three lines later than the source, consistent with pasting the file beneath the three-line Feature Studio starter header. Replace the entire editor contents with the corrected file so the version statement occurs exactly once, at line 1, and its import occurs once immediately below it.
-
-The corrected file passed header, reserved-member-access, and delimiter checks. It has not yet been recompiled in Onshape. Numerical geometry results are unchanged by this syntax-only correction.
-
-## Second compiler-feedback correction: unique array parameter IDs
-
-Onshape reported `Duplicate feature parameter twist` at the custom-schedule angle declaration. Array-entry parameter IDs must be unique across the entire feature, including top-level parameters. The custom angle declaration is now `cell.cellTwist`, and its regeneration read is `row.cellTwist`. The global `definition.twist` remains unchanged. All scalar and typed UI declarations were scanned together and now have unique terminal parameter names. User-facing labels and geometry calculations are unchanged. This update addresses the reported precondition error; recompilation in Onshape remains pending.
-
-## Manufacturing and connections change
-
-The branch adds separate PLA/TPU construction, round/rectangular captive keys, continuous/segmented webs, fold-specific dimensions, filtered slicer volumes, default inset lacing eyelets, net-only projecting tabs, independent modules, and a common-coordinate export workflow. The original geometry path remains the default. Detailed controls and explicit limitations are in `MANUFACTURING.md`.
-
-Validation for this change:
-
-- `python check_featurescript_source.py`: passes, including 94 globally unique parameter IDs, balanced source, reserved-keyword guards, complete local helper references, the matching 2144 header/import, and role/material-reservation checks. This is not a compiler.
-- `python verify_geometry.py`: original 13 designs still pass in both representations; five invalid designs are rejected. The reference model does not execute the FeatureScript.
-- `python -m unittest verify_manufacturing -v`: 19 test methods, with folded/net and configuration subcases. Covers round and rectangular captive heads, positive engagement with both owners, finite modifier footprints, unrelated-component interference, separate material reservation, segmented strips, selected mountain folds, fold-specific thickness, capped cells, clockwise/inverted hinges, repeated/alternating cells, taper/custom schedules, independent modules, inset section/seam eyelets, net-only projecting tabs, and invalid manufacturing dimensions.
-- Python scripts compile, and `git diff --check` passes.
-
-The manufacturing reference uses 48-sided circle meshes and a positional simplification tolerance of **1e-5 mm**. Near-zero-volume numerical components below **1e-7 mm³** are excluded from connectivity counts. Re-intersecting a difference with its own tools can produce residue at coincident mesh surfaces; the partition-volume bound is the measured surface area multiplied by four times the positional tolerance. This bounds tessellation/Boolean residuals rather than treating them as designed material overlap. The FeatureScript instead reserves the exact TPU solid volume and rejects volume intersections with the remaining PLA using Onshape collision classification; that B-rep behavior still needs Onshape acceptance.
-
-The cross-section in `manufacturing_preview.png` is calculated from an independent planar material partition and is explicitly not an Onshape render or a strength prediction.
-
-### Required review before merging or manufacturing
-
-No successful Onshape compilation/regeneration is claimed for this branch. Compile the complete Feature Studio source, exercise all four manufacturing modes, inspect exact body counts and partitions, and validate export/assignment in the installed Bambu Studio version. Print a material/anchor coupon and validate retention, bridging and fatigue before relying on a full assembly. Projecting tabs are intentionally rejected in Folded mode; inset eyelets and the newer mating dovetails are available in both representations. No merging is authorized by the development request; this branch is to be reviewed in a pull request and merged only after the user's approval.
-
-## Modifier, hole-row and dovetail refinement
-
-The submitted user source matched the previous repository source except for its **Codex Kresling V2** display name, which this update preserves. The original short modifier was a bisector-oriented rectangular prism with hidden width-based end shortening; the replacement uses a full-length spine and panel-following clipped wings. Panel generation, exact development, tiling and material reservation remain the same underlying model.
-
-The user's final hole clarification was **horizontal centers with axes normal to the panels**. No sideways bores or assembly rotation were introduced. A common row-height datum is used for parallel seam copies where feasible; tapered fan edges and module section edges use local horizontal rows. This geometric constraint is described in `MANUFACTURING.md`.
-
-The final local run passed the original 13 valid designs in both modes and five expected rejections. All **32 manufacturing/refinement test methods** passed in 193.225 seconds, with configuration subcases. Python compilation, the source scan and `git diff --check` also passed. The 13 refinement methods cover:
-
-- Rigid transport of reference vertices and the complete print-bed rotation.
-- Full crease ribbon endpoints, 1.5 times actual computed gap width, reduced penetration, explicit margins and the absolute-width alternative. Basic, repeated/alternating, tapered and capped designs run in both folded and net frames.
-- Horizontal hole spacing, normal-axis drilling and connected owners for default one-hole and larger two-hole seam patterns. The physically incompatible paired two-hole pattern on the smaller tube is rejected.
-- Rounded complementary profile offsets, remaining dovetail undercut, disconnected/interfering supports, folded/net owner attachment and clearance from other panels and all original hinges. Basic, repeated/alternating and tapered seams are included.
-- Continuous rails, one-way end stops, captured TPU-assisted male keys, and combined PLA/TPU hinges, full ribbons and rigid/TPU-assisted dovetails. The combined TPU-assisted example uses one segment.
-
-These are independent NumPy/Shapely/Manifold calculations, not execution of FeatureScript. Mesh corner arcs are tessellated; the source uses analytic sketch arcs. Tests do not execute the optional Onshape chamfer operation. The source checks report **116 unique parameter IDs and 43 complete helpers**; they do not type-check or compile FeatureScript. New API schemas were reviewed against the published library for `skArc`, `opTransform`, `opPattern`, `opChamfer`, coordinate transforms and bounding-box queries.
-
-The two preview figures are independent calculations, not Onshape screenshots. `make_refinement_preview.py` reproduces the full-ribbon net, horizontal rows and mating cross-section. `make_manufacturing_preview.py` now shows the thinner modifier envelope.
-
-Before accepting this update in Onshape, compile the entire file, regenerate the example nets and folded states, inspect exact partitions and hole positions, and test both rigid and TPU-assisted closure options. Inspect a Front projection for row centers and Top view for the circular net bores. Exercise modifier Disabled while using the modifier manufacturing mode. Check continuous/segmented joints, the optional chamfer and end stop separately. The three local insertion samples do not establish an assembly path for a whole multi-cell structure. Raised dovetail supports require support/clearance checks, and fit, retention and fatigue require physical coupons. No physical test, clinical safety or completed Onshape recompilation is claimed.
-
-## Compiler feedback: reserved local name `box`
-
-The user reported parser errors at lines 2040 and 2042. The modifier bounding-box result used `const box`, but `box` is a FeatureScript keyword. It is now named `ribbonBounds` at its declaration and both uses. This is a name-only correction; geometry and parameter behavior are unchanged. The source scan now rejects `const box` and `var box`; an intentionally broken copy confirmed that this guard catches the reported error. The corrected source scan and whitespace checks pass. Full Onshape recompilation remains pending; these guards are not a compiler.
-
-## Compiler feedback: missing `ChamferType` import
-
-The user reported `Variable ChamferType not found` at the optional lead-in chamfer. The enum and `EQUAL_OFFSETS` value are documented, but `common.fs` does not expose this enum to the Feature Studio. The source now explicitly imports `onshape/std/chamfertype.gen.fs` at version `2144.0`, alongside the existing pinned common import. The official [enum documentation](https://cad.onshape.com/FsDoc/library.html#module-chamfertype.gen.fs) and `opChamfer` argument schema were checked. The source guard now requires both pinned imports; a copy with the enum import removed is rejected. This changes symbol availability, not geometry. Source and Python syntax checks pass; actual Onshape recompilation remains pending.
-
-## Supplied V3 source: eyelet, joint, module and reference revision
-
-The latest upload contains a complete V3 source followed by quoted older requests/scripts. The V3 code is the baseline; its color presets/custom RGB controls and Codex Kresling V3 name are preserved. Email headers and quoted history are excluded from the implementation.
-
-The fixed-inset/shared-Y multi-eyelet failure is replaced by half-plane row feasibility with automatic/manual pitch. Joint supports route around the receiver, actual receiver wall remains outside the clearance cavity, and attachment clipping reserves receiver overhangs before distributing keys. Continuous prism/owner envelopes replace the three entry samples. Independent modules add a same-material keyed splice on one ring edge, optional terminal stop or aligned keeper-cord holes. Optional references use actual construction-plane and mate-connector operations. Full details, parameters, dependency order and compatibility are in `V3_CONNECTIONS.md`.
-
-Local validation:
-
-- Source guard: 143 globally unique parameter IDs, 60 complete helpers, pinned imports, reserved-name guards and balanced structure. This is not a compiler.
-- Original geometry matrix: 13 valid designs in both representations, five expected rejections; unchanged numerical panel-distance results.
-- Manufacturing/refinement suites: all 32 methods pass (196.448 seconds in the full local run), including original material partitions, TPU anchors, modifiers, caps, taper, repetition and the updated joint reference.
-- V3 connection suite: eight methods with 164 recorded configuration rows, including 12 intended unspaced-keyed-net rejections. Covers counts 1–5, Auto/Manual, horizontal/along-edge, projecting tabs, compact spacing, different side counts and taper; segmented/continuous rails, clearance, stops and conservative nominal envelopes for enabled chamfers; two/three modules with taper/custom dimensions, placement edges, clearances and keeper holes. See `connection_validation_results.json`.
-- Python syntax and `git diff --check` pass. The workflow runs the expanded suite.
-
-Each recorded row explicitly says Onshape regeneration was not run and physical assembly was not tested. Mesh corner arcs and circles are tessellated. Native datum creation and the optional Onshape chamfer have only had API/schema review. Continuous local insertion envelopes do not prove whole-structure motion or assembly. The source uses exact Onshape bodies for interference and material reservation; these numerical tests do not execute the FeatureScript. No physical retention, fatigue, strength or medical claim follows from these results.
-
-For Onshape acceptance: compile the whole file; try 1/2/3/4 eyelets in Auto and Manual at the guide dimensions; inspect normal through-bores and collar counts in both modes; inspect a segmented and continuous closure, entry chamfer, end stop and TPU male; generate two/three separate modules in Folded and spaced Net layouts; verify keeper holes, module count, clearances and named native references. The unspaced keyed net must reject with the documented layout message. Calibrate a physical joint/hinge coupon before any functional use.
-
-## Display-name update
-
-The feature display name is now **Kressling V3**, as requested. This changes only the Feature Type Name annotation and matching current documentation; the exported feature identifier, parameters and geometry are unchanged. The source guard and whitespace checks pass. Geometry tests are not repeated for this text-only change.
+Source SHA-256: `4e08baac914304bcafd4fc44438183fcac67218e0c460beb6317afe0e53467c8`.
