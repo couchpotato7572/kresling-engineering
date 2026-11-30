@@ -1,0 +1,30 @@
+{
+  "scope": "Independent Python planner timings and conservative candidate counts; NOT Onshape/Parasolid regeneration times",
+  "planner": [
+    {
+      "mode": "manual",
+      "before_ms": 17.524313000194525,
+      "after_ms": 4.254921000210743,
+      "geometry_equal_at_mm": 1e-08
+    },
+    {
+      "mode": "automatic",
+      "before_ms": 18.62228799973309,
+      "after_ms": 12.334240000200225,
+      "geometry_equal_at_mm": 1e-08
+    }
+  ],
+  "large_model": {
+    "sides": 12,
+    "cells": 6,
+    "panels": 144,
+    "all_panel_pairs": 10296,
+    "broad_phase_candidates": 980
+  },
+  "circle_operation_budget": {
+    "eyelets_per_face": 6,
+    "before_modeling_calls": 54,
+    "after_modeling_calls": 9,
+    "note": "Sketch/extrude/delete/cut API call inventory; not a measured wall-clock speedup"
+  }
+}

@@ -7,7 +7,7 @@ from matplotlib.patches import Polygon as Patch, Circle
 import numpy as np
 import verify_refinements as r
 import verify_geometry as v
-import verify_manufacturing as m
+import geometry_test_utils as m
 
 
 def draw(ax, geometry, fill, edge, alpha=1):

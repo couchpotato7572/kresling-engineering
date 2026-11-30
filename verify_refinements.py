@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 from shapely.geometry import Polygon, MultiPoint, box
 import verify_geometry as v
-import verify_manufacturing as m
+import geometry_test_utils as m
 
 
 def frames(c,net=True,angle=0):
@@ -155,7 +155,7 @@ def from_profile(poly,p0,ev,across,inside,start,length):
     points=np.array([p0+start*ev+x*across+y*inside for x,y in np.asarray(poly.exterior.coords)[:-1]])
     return v.extrude(points,ev,length)
 
-def closure_parts(c,f,g,cr,d=Dovetail(),assisted=False):
+def closure_parts(c,f,g,cr,d=Dovetail()):
     male,female,frame,neck=joint_profiles(c,f,g,cr,d);p0,ev,across,inside=frame
     fa,fb=f[cr['a']],f[cr['b']]
     ra=dict(fa,p=fa['ref_p'],n=fa['ref_n']);rb=dict(fb,p=fb['ref_p'],n=fb['ref_n'])
@@ -163,7 +163,6 @@ def closure_parts(c,f,g,cr,d=Dovetail(),assisted=False):
     interval=[c.relief,np.linalg.norm(ra['p'][(cr['ia']+1)%len(ra['p'])]-ra['p'][cr['ia']])-c.relief]
     v.clip(interval,ra,cr['ia'],g[cr['a']],p0,ev,ua,ga,replace(c,corner=d.radius))
     v.clip(interval,rb,cr['ib'],g[cr['b']],p0,ev,ub,gb,replace(c,corner=d.radius))
-    if assisted:m.clip_circle(interval,ra,g[cr['a']],p0,ev,(ga+2.2)*ua,1.3+.6)
     interval[0]+=d.clearance;interval[1]-=d.clearance+(d.wall if d.stop else 0)
     available=interval[1]-interval[0];count=1 if d.continuous else d.count;length=available if d.continuous else d.length
     pitch=(available-length)/(count-1) if count>1 else 0
@@ -204,10 +203,7 @@ def closure_parts(c,f,g,cr,d=Dovetail(),assisted=False):
     out=[]
     for male_part,female_part,middle in zip(male_parts,female_parts,middles):
         mp,fp=map_solid(male_part,fa),map_solid(female_part,fb)
-        if assisted:
-            base=map_reference(fa,middle);current_ev=v.unit(map_reference(fa,middle+ev)-base);current_u=v.unit(map_reference(fa,middle+ua)-base)
-            mp+=m.anchor(fa,base,current_ev,current_u,ga,False,c.hinge,c,m.Manufacturing(count=1))
-        out.extend([(mp,cr['a'],assisted),(fp,cr['b'],False)])
+        out.extend([(mp,cr['a'],False),(fp,cr['b'],False)])
     return out
 
 
@@ -304,15 +300,10 @@ class GeometryRefinementTests(unittest.TestCase):
                         for j,panel in enumerate(panels):
                             if j!=owner:self.assertLess(m.vol(part^panel),1e-7,'joint hits unrelated panel')
                         for other,_,_ in parts[:i]:self.assertLess(m.vol(part^other),1e-7,'joint halves interfere')
-    def test_mixed_material_modifiers_and_dovetail_together(self):
-        for closure in ['rigid','tpu']:
-            with self.subTest(closure=closure):
-                result=m.manufacture(modifiers=True,closure=closure)
-                self.assertEqual(result['modifiers'],11)
-    def test_continuous_stop_and_tpu_variants(self):
+    def test_continuous_and_stop_variants(self):
         c=v.Config();f,_,g=frames(c);cr=next(x for x in m.adjacent_edges(f) if abs(f[x['a']]['order']-f[x['b']]['order'])==11)
-        for d,assisted in [(Dovetail(continuous=True),False),(Dovetail(stop=True),False),(Dovetail(count=1),True)]:
-            with self.subTest(continuous=d.continuous,stop=d.stop,assisted=assisted):closure_parts(c,f,g,cr,d,assisted)
+        for d in [Dovetail(continuous=True),Dovetail(stop=True),Dovetail(count=1)]:
+            with self.subTest(continuous=d.continuous,stop=d.stop):closure_parts(c,f,g,cr,d)
 
 
 if __name__=="__main__":unittest.main(verbosity=2)

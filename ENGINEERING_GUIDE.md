@@ -6,7 +6,7 @@ This package is a complete source implementation of a **static folded design and
 
 **Mechanical scope:** this is an open-seam, compliant prototype generator. Compression changes the designed triangle dimensions. It does not predict the motion, load capacity, locking, or fatigue life of a fixed printed specimen. Finite-thickness hinge bend allowances are not solved.
 
-The new **Manufacturing and Connections** group is documented separately in [MANUFACTURING.md](MANUFACTURING.md). It adds disjoint PLA/TPU material bodies, captive anchors, slicer-only volumes, lacing eyelets and independent modules. The original parameter reference below still applies to the common geometry.
+Current single-material closures, module connections, eyelets and native references are documented in [V3_CONNECTIONS.md](V3_CONNECTIONS.md); slicer-only volumes and export are in [MANUFACTURING.md](MANUFACTURING.md). The original parameter reference below still applies to the common geometry.
 
 ## Files and installation
 
@@ -17,7 +17,7 @@ The new **Manufacturing and Connections** group is documented separately in [MAN
 
 1. Create a **Feature Studio** in Onshape.
 2. Click inside the code editor, press Ctrl+A (Cmd+A on macOS), and replace all its text with `kreslingEngineering.fs`. Remove the starter header along with the rest of the starter text; the pasted file already contains its own header. The first two lines must remain `FeatureScript 2144;` and the matching `2144.0` common-library import. Version 2144 intentionally matches your source; it is not presented as the newest language version.
-3. Commit the Feature Studio and add **Kresling Engineering** to a Part Studio using the custom-feature button.
+3. Commit the Feature Studio and add **Kressling V3** to a Part Studio using the custom-feature button.
 4. Start with the defaults. The expected result is one solid, six sides, one cell, 60 mm circumdiameter, 30 mm reference height, 75° twist, and open ends.
 5. Follow the Onshape acceptance checklist in `VALIDATION.md` before relying on an export. If your document upgrades the FeatureScript version, upgrade the header and library import together and recheck regeneration.
 
@@ -268,7 +268,7 @@ This prototype geometry does not establish medical suitability or clinical safet
 | Guaranteed stable deployed state or locking | Not claimed. Design and validate a separate strap, latch, removable collar, or mechanical stop using measured loads. The input compression bounds do not implement stops. |
 | Different side counts along the structure | Not supported inside one feature. Use independent Kresling sections connected by a dedicated transition collar, triangulated adaptor, or soft connector. Such a collar must be designed around the mating rings; it is not inherently a foldable Kresling cell. |
 | Arbitrary overlapping exact nets | Rejected. Try another seam or split the print into separate cells with a connector. An automatic packing/cut-graph search is a separate extension. |
-| Seam closure | One longitudinal slit per cell remains. Choose lacing eyelets or rounded mating dovetails for post-print closure; optional protruding lacing tabs are net-only. Dovetail clearances permit sliding and require fit/assembly validation. No permanent bridge crosses the flat net. |
+| Seam closure | One longitudinal slit per cell remains. Select one of eight post-print closures in End Connection; see V3_CONNECTIONS.md for assembly and flexibility tradeoffs. Optional protruding lacing tabs are net-only. No permanent bridge crosses the flat net. |
 | Rigid end plates attached around the entire rim | Not in the matching flat net. The supplied caps are single-edge hinged flaps. A removable cap or separately assembled connector is the practical alternative. |
 | Reinforcement bands, padding channels, anatomical contact shell | Not generated. Design these around a validated interface/clearance envelope; islands and slotted tabs are the included integration primitives. |
 | Rounded hinge roots and perforation patterns | Not supplied. Panel outline fillets are included. Root geometry needs bend-allowance and fatigue development; holes in hinges require testing before adding a generator. |
@@ -285,10 +285,6 @@ The next useful engineering milestone is a one-cell material coupon with measure
 
 API names and schemas were checked against these published references. This does not replace compiling against the pinned 2144 library in Onshape.
 
-## Manufacturing refinements
+## Single-material connections and performance
 
-See [MANUFACTURING.md](MANUFACTURING.md) for the Generation Mode material/modifier overrides, thin full-crease ribbons, horizontal normal-axis hole rows, and all dovetail controls. That reference also explains nonparallel tapered seam rows, raised rail supports and the unverified physical assembly path. Existing parameter IDs and the user-supplied **Codex Kresling V2** display name are retained.
-
-## V3 joint and reference controls
-
-See [V3_CONNECTIONS.md](V3_CONNECTIONS.md) for all new/revised eyelet, loop-joint, module-splice, datum and color controls, the supplied-source compatibility notes, exact independent test cases and explicit Onshape/physical acceptance work. The feature display name is now the supplied **Codex Kresling V3**.
+[V3_CONNECTIONS.md](V3_CONNECTIONS.md) is the current reference for all eight end closures, module connections, native references, eyelet spacing, performance changes and migration. [MANUFACTURING.md](MANUFACTURING.md) covers the single-filament modifier/export workflow. Removed material-specific controls are no longer supported. The core geometry equations and controls above remain; the displayed feature name is **Kressling V3**.

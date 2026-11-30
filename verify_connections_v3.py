@@ -6,7 +6,7 @@ from dataclasses import dataclass,replace
 from pathlib import Path
 import numpy as np
 import verify_geometry as v
-import verify_manufacturing as m
+import geometry_test_utils as m
 import verify_refinements as r
 
 @dataclass
@@ -21,6 +21,7 @@ class Eyelet:
     depth:float=5
     collar:float=.4
     projected:bool=False
+    gap:float=.2
 
 
 def clip_polygon(points,origin,inward):
@@ -87,12 +88,12 @@ def at_level(region,origin,direction,level,desired):
 
 
 def eyelet_row(f,e,g,peer,c,d=Eyelet(),first=True):
-    pf,pe,pg=peer;minimum=max(d.width,d.hole+1.6)+c.clearance
+    pf,pe,pg=peer;minimum=max(d.width,d.hole+1.6)+d.gap
     assert d.width>=d.hole+1.6,'collar wall'
     low,high=minimum,max(np.linalg.norm(f['p'][(e+1)%len(f['p'])]-f['p'][e]),np.linalg.norm(pf['p'][(pe+1)%len(pf['p'])]-pf['p'][pe]))
     assert len(feasible_region(f,e,g,c,d,minimum)) and len(feasible_region(pf,pe,pg,c,d,minimum)),'count cannot fit minimum pitch'
     pitch=d.pitch
-    if d.count>1:
+    if d.count>1 and (d.auto or pitch<minimum-1e-6 or not len(feasible_region(f,e,g,c,d,pitch)) or not len(feasible_region(pf,pe,pg,c,d,pitch))):
         for _ in range(24):
             trial=(low+high)/2
             if len(feasible_region(f,e,g,c,d,trial)) and len(feasible_region(pf,pe,pg,c,d,trial)):low=trial
@@ -136,7 +137,7 @@ def record(kind,case,**data):RESULTS.append(dict(kind=kind,case=case,onshape_reg
 class EyeletTests(unittest.TestCase):
     def test_count_spacing_layout_and_representation_matrix(self):
         cases=[(v.Config(),i) for i in [1,2,3,4]]+[(v.Config(radius=50,top_radius=45,height=60,cells=2),5),
-            (v.Config(n=5,radius=45,top_radius=45,height=40),3),(v.Config(n=8,radius=45,top_radius=45,height=40),3)]
+            (v.Config(radius=70,top_radius=70,height=90),6),(v.Config(radius=100,top_radius=95,height=120),8),(v.Config(n=5,radius=45,top_radius=45,height=40),3),(v.Config(n=8,radius=45,top_radius=45,height=40),3)]
         for c,count in cases:
             for net in [True,False]:
                 f,_,g=r.frames(c,net);panels=[v.extrude(v.inset(ff,gg),ff['n'],ff['t']) for ff,gg in zip(f,g)]

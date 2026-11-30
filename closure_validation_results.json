@@ -1,0 +1,242 @@
+[
+  {
+    "connection": "snap",
+    "cells": 1,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "snap",
+    "cells": 1,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "snap",
+    "cells": 2,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "snap",
+    "cells": 2,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "finger",
+    "cells": 1,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 1,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "finger",
+    "cells": 1,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 1,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "finger",
+    "cells": 2,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 2,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "finger",
+    "cells": 2,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 2,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "pin",
+    "cells": 1,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 1,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "pin",
+    "cells": 1,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 1,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "pin",
+    "cells": 2,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 2,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "pin",
+    "cells": 2,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 2,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "hook_slot",
+    "cells": 1,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "hook_slot",
+    "cells": 1,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "hook_slot",
+    "cells": 2,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "hook_slot",
+    "cells": 2,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "strap",
+    "cells": 1,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "strap",
+    "cells": 1,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "strap",
+    "cells": 2,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "strap",
+    "cells": 2,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "bolt",
+    "cells": 1,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "bolt",
+    "cells": 1,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "bolt",
+    "cells": 2,
+    "mode": "folded",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  },
+  {
+    "connection": "bolt",
+    "cells": 2,
+    "mode": "net",
+    "connected_core": true,
+    "assembly_pins": 0,
+    "nominal_interference": false,
+    "onshape_compilation": "not performed",
+    "physical_assembly": "not tested"
+  }
+]

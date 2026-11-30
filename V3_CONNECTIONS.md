@@ -1,121 +1,127 @@
-# V3 connection revision
+# Single-material connections and regeneration update
 
-The complete source is [kreslingEngineering.fs](kreslingEngineering.fs). Replace the **entire** Feature Studio editor, including its starter header, with that file and Commit. It retains the supplied **Codex Kresling V3** name and the supplied role-color presets/custom RGB controls. Email headers and quoted older scripts in the upload are not part of the source.
+Use the complete [kreslingEngineering.fs](kreslingEngineering.fs), replacing the whole Feature Studio editor including its starter header. The feature is **Kressling V3**, pinned to FeatureScript/library 2144. The existing ring/facet math, exact cut development, taper schedules, alternation, caps, vents, ribs, tabs and crease settings are retained.
 
-Onshape compilation and Parasolid regeneration have **not** been performed for this revision. The checks below use independent numerical/mesh geometry. They do not establish physical assembly, strength, fatigue life or medical suitability.
+This is a CAD prototype generator. **Onshape compilation, Parasolid regeneration, whole-assembly motion and physical tests have not been performed for this revision.** Mesh tests below do not execute FeatureScript. No load capacity, fatigue life, retention force or orthopedic suitability is established.
 
-## What caused the eyelet failures
+![Independent connection coupons](closure_preview.png)
 
-The old workflow placed each horizontal row at a fixed inset, found an along-edge interval, then required both seam copies to share one net Y coordinate. For two 5 mm collars on the 60 mm reference tube, those two feasible Y intervals do not overlap. That caused rejection even though each panel can contain a valid multi-hole row. Legacy layout also reserved twice as many along-edge stations to stagger opposite sides, making counts unnecessarily restrictive.
+## What changed
 
-The new solver clips a **row-center region against every actual panel half-plane**, accounting for both end collars, the trimmed-edge setbacks, collar radius and a printable wall margin. It can move the row inward beyond the specified minimum inset. It computes spacing before creating collars, uses the same centers for collars and cutters, unites collars to their owner, then cuts the holes through the complete owner. Hole axes remain normal to their panels in both representations.
+- Single material only. The two layouts are one connected structure or independent modules. Material combinations, alternate-material webs, captive anchors, material assignment and fold-specific material controls are removed, rather than hidden.
+- Eyelet pairs are solved once, valid manual pitch skips the maximum-pitch search, and collars/holes are batched per panel.
+- Conservative analytical bounding boxes reject distant collision candidates before exact tests. Candidate contacts still receive the original geometric checks. Modifier trimming uses the same broad phase. The 0.0001 mm box padding is a numerical guard, not a manufacturing clearance.
+- Folded joints skip identity transforms and reference copies. Axial knuckles use one bore tool per owner instead of one per finger.
+- Several coaxial couplers use **one continuous headed pin**; separate heads cannot pass earlier knuckles. Countersinking is limited to the external fastener entry. Original panel holes are re-cut after mounting connections so reinforcement cannot refill them.
+- A small **Connection coupon only** output exercises the selected closure without building the tube, hinges or modifiers.
 
-A common net-height datum is used when feasible. Otherwise it pairs row midpoints by their stations on the real shared edge where possible, retaining a horizontal row on each panel. If neither pairing constraint is feasible, each row uses its own contained placement; cord can bridge the resulting offset. **Horizontal local rows do not imply that every hole across a tapered or compact seam is coaxial or at the same unfolded Y.** Choose the along-edge layout for station-based connections. This avoids rejecting a physically contained row just to impose an impossible extra alignment constraint.
+## Eyelets: cause and fix
 
-Automatic spacing searches the actual feasible span for the requested count and distributes holes uniformly. Manual spacing uses the exact requested pitch. The minimum is
+The earlier failure came from a fixed-inset row being forced onto a shared net height even when two contained rows could not share that height. The solver now intersects actual panel half-planes with the complete collar row footprint. It moves the row inward as needed, shares a horizontal level where feasible and otherwise uses matching physical edge stations where possible. Compact/tapered rows may need different net heights; containment takes priority over an impossible extra alignment constraint.
 
-```
-max(collar diameter, hole diameter + 2 × minimum printable wall) + extra clearance.
-```
+Collars and cutters share the same centers. Collars join their owner before normal through-holes are cut. The new batch follows that same sequence and validates row/collar spacing. Protruding tabs have separate connected necks. No eyelet-count-one workaround is used.
 
-Reducing pitch therefore requires an appropriately smaller collar and hole; it does not bypass wall checks. Collar rows on the same panel are also checked against one another. Protruding tabs use clipped attachment intervals and individually connected necks, with the same spacing controls. Tabs remain Net-only. Ventilation, TPU-anchor keepouts, panel ownership and whole-model collision checks remain active.
-
-### Eyelet controls
-
-| Control | Default for new instances | Effect |
-|---|---|---|
-| Connection hole layout | Horizontal row | Row direction is the unrotated net +X, rigidly transported into folded panels. Along-crease layout remains available. |
-| Eyelet spacing mode | Automatic | Spread over usable space, or use a manual center-to-center distance. |
-| Eyelet spacing | 6 mm | Manual mode only; UI range 0.1–100 mm, with a geometric minimum/maximum reported for the actual pattern. |
-| Prefer staggered opposite rows | On | Along-crease layout only. Shifts preferred midpoints where the feasible interval permits; it cannot push collars out of their panel. |
-| Eyelets on each side | 1 | One through six. Impossible counts fail with a message identifying count, collar size and inset. |
-| Collar diameter / tab width | 5 mm | Independent of hole diameter and pitch. Must retain a printable radial wall. |
-| Minimum collar inset / tab extension | 5 mm | Inset rows may move farther inward to fit. Projecting tabs extend outward. |
-| Lacing hole diameter | 2 mm | Normal through-hole, cut after union. |
-| Eyelet collar height | 0.4 mm | Extra material on the inside face; zero gives a flush hole. |
-| Protruding assembly tabs | Off | Connected projecting tabs for a spaced net assembly. |
-
-Examples: a six-sided 60 mm diameter, 30 mm cell with two, three or four eyelets works in the independent reference with 5.2 mm manual spacing or Automatic. A compact three-hole row uses 3 mm collars, 1 mm holes and 3.2 mm manual spacing. A checked five-hole tapered example uses two 60 mm-high cells, 100 mm bottom diameter and 90 mm top diameter. Counts still depend on twist, side count, taper and other accessories.
-
-## Coordinated dovetail geometry
-
-One folded seam frame defines both mating halves. The rounded receiver cavity is a clearance offset of the rounded key. The neck is derived from width, depth and flare angle, and guards require a printable neck and a remaining rounded undercut. The receiver exterior now sits **outside the clearance cavity by the requested wall thickness**; the previous exterior allowed fit clearance to consume the wall.
-
-A near-coplanar module interface exposed another issue: a convex support between a panel and the rail could cross the receiver wall. Supports now use coordinated root, lower crossbar and side-spine profiles routed on opposite sides of the receiver. Root width is at least the printable wall minimum. Their height is derived to clear both panel slabs and keep each transported joint above the print bed, with a 0.05 mm geometric allowance at routed supports. The resulting raised hardware still needs slicer/support and internal-clearance review.
-
-Receiver clearance and end-stop length are reserved **after** clipping the attachment interval. Segmented keys are evenly distributed over the resulting usable span. A single optional stop sits beyond the last receiver; it does not obstruct earlier keys. Continuous rails use the entire usable span.
-
-The old three-position entry check is replaced by a **continuous translation envelope**. Every male component is a parallel prism; extending its complete cross-section over the withdrawal distance gives its full translation sweep. The moving owner panel is conservatively bounded and swept too, covering ribs, collars and flush anchors. These envelopes are checked against every receiver in that joint and the actual mating owner panel in the folded datum. The nominal unchamfered key is used as a conservative envelope if a chamfer is enabled. Bounding the panel can reject a design that relies on a hole or rounded corner for passage.
-
-This checks the local sliding joint continuously, **not** the folding path or simultaneous motion of every cell and attachment. Print coupons and whole-assembly insertion trials remain necessary. Axial entry is from the negative end toward **+Z of the named joint mate connector**. Lead-in chamfers use the real `opChamfer` API with the explicit pinned `ChamferType` import; that actual operation remains untested in Onshape here. TPU-assisted males retain their existing flush captive anchors and exact PLA reservation.
-
-### Loop closure controls
-
-| Control | Default | Effect |
-|---|---:|---|
-| Dovetail style | Segmented | Separate keys, or one continuous rail. |
-| Joint material | Rigid | Rigid halves, or captured TPU male in a PLA/TPU mode. |
-| Joint width | 4 mm | Wide head dimension. |
-| Engagement depth | 2 mm | Cross-sectional depth from narrow throat to head. |
-| Flare angle | 15° | Neck = width − 2 × depth × tan(angle). |
-| Receiver wall thickness | 1 mm | Material outside the cavity clearance envelope. |
-| Fit clearance per side | 0.2 mm | Printer-calibrated sliding allowance, not a strength rating. |
-| Corner radius | 0.3 mm | Analytic sketch arcs; excessive radius is rejected. |
-| Segments / key length / minimum gap | 2 / 6 mm / 2 mm | Segmented mode only; receiver overhangs are included in packing. |
-| Chamfer insertion end / size | Off / 0.2 mm | Chamfer must be smaller than corner radius and one-third of receiver wall. |
-| One-way axial end stop | Off | Limits forward travel only. Reverse withdrawal is still possible. |
-
-## Independent module connections
-
-A visible gap between independent modules is intentional: their inter-cell webs are omitted so each cell prints as its own part. Selecting a connection adds assembly hardware rather than merging those modules into one CAD solid.
-
-**Module connection** offers:
-
-- **Independent:** no connector, preserving the previous default.
-- **Rounded eyelets for section lacing:** the existing flexible cord connection, now using the revised multi-eyelet solver.
-- **Sliding keyed splice:** one same-material male/receiver pair on a selected edge of each shared ring. It uses the same validated joint builder as the longitudinal closure. Both modules remain separate solids with intentional fit clearance.
-
-A keyed splice fixes the local interface and can obstruct the flexible transition that an inter-cell hinge would otherwise provide. Choose **lacing** where that transition must flex. No articulated splice, generated removable pin, snap latch or load-rated lock is supplied. An optional aligned cross-hole accepts separate removable cord after assembly; it is not a printed pin or proof of retention force.
-
-| Module control | Default | Effect |
-|---|---:|---|
-| Connector width | 4 mm | Wide head dimension. |
-| Engagement length | 6 mm | Axial key length along the selected ring edge. |
-| Connector depth | 2 mm | Cross-sectional engagement. |
-| Fit clearance per side | 0.2 mm | Clearance offset used by both halves. |
-| Minimum receiver wall | 1 mm | Actual exterior material beyond the cavity. |
-| Connector flare angle | 15° | Derives neck and undercut. |
-| Connector placement – polygon edge | 0 | Edge i to (i+1), zero based. One edge per interface keeps that local joint on one insertion axis. |
-| Retention method | Open sliding joint | None, one terminal end stop, or aligned keeper holes for removable cord. |
-| Keeper cord hole diameter | 1.5 mm | Cord option only. Requires diameter + two minimum walls within both depth and engagement length. |
-| Module insertion chamfer / size | Off / 0.2 mm | Optional entry lead-in with checked limits. |
-
-A keeper-hole example uses **6 mm width, 4 mm depth, 8 mm engagement length, 15° flare and 1.5 mm hole**. The standard 2 mm depth cannot contain that keeper hole and two 0.8 mm ligaments; enabling it without increasing depth is deliberately rejected. The keeper's axis follows the joint cross-section, unlike lacing eyelets whose axes remain normal to their panels.
-
-Folded mode retains assembled coordinates. A keyed **Printable net requires Spaced net print layout**: transported rails project past the flat interface and collide with the neighboring cell in the unspaced exact development. The independent mesh checks confirm this interference. The error recommends the spaced layout instead of producing overlapping or fused bodies. Independent and inset-laced modules retain their existing assembled-net option. Default reference-envelope spacing is 14 mm; large accessories can require more. Multiple rigid joints may still constrain the whole assembly order, which has not been simulated.
-
-## Real reference entities
-
-Enable **Datums and References → Generate named reference entities**. These are native construction-plane and mate-connector operations, not sketches renamed to resemble datums.
-
-| Name | Entity / convention |
+| Eyelet control | Meaning / default |
 |---|---|
-| `KRESLING_MASTER_ORIGIN__AXIS_Z` | A real mate connector at the folded reference origin. Its +Z defines the longitudinal axis; X/Y match offset inputs. One connector avoids duplicating an origin and axis at the same location. |
-| `PRINT_BED_XY` | An actual construction plane at Z=0, with +Z normal and +X direction. |
-| `NET_SEAM_DATUM_01__A/B` | Owner-attached mate connectors for both copies of each longitudinal seam. +Z is low-to-high shared vertex ID, the joint insertion direction. They follow the current folded/net placement. |
-| `MODULE_INTERFACE_01__A/B` | Corresponding owner-attached connectors on the selected ring edge for each module interface. |
-| `CELL_BASE_DATUM_01__FOLDED_REFERENCE` | Optional real mate connectors at assembled ring centers. These deliberately stay in folded reference coordinates in Net mode. |
+| Eyelets on each side | 1–12; default 1. Counts must fit the panel. |
+| Eyelet spacing mode | Automatic spreads the row over feasible space; Manual uses the exact requested pitch. |
+| Eyelet Center-to-Center Spacing | Manual default 6 mm. Separate from hole size and edge distance. |
+| Minimum gap between eyelet collars | 0.2 mm; permits compact spacing without changing the crease clearance. |
+| Collar diameter / tab width | 5 mm. |
+| Lacing hole diameter | 2 mm. |
+| Eyelet edge distance / tab extension | 5 mm minimum from the trimmed edge; the contained row may move inward. |
+| Connection hole layout | Horizontal in the unrotated net, or along the connection edge. Automatic spacing follows that selected row direction. |
+| Prefer staggered opposite rows | Optional along-edge staggering where space permits. |
+| Collar height / projecting tabs | 0.4 mm inside collar, or Net-only outward tabs. |
 
-Each reference has a name and description. They are generated inside this custom feature, not separate editable history features. There is no invented native datum-axis operation: the master connector's actual Z axis supplies that reference. Export printable solids by role; the plane and mate connectors are not printable material.
+Minimum pitch is `max(collar diameter, hole diameter + 2 × minimum wall) + collar gap`. An impossible count/spacing gets an error with the available range. Tested counts include 1–6 and 8. A compact example uses 3 mm collars, 1 mm holes and 3.2 mm manual pitch. Larger counts require larger panels; changing one dimension does not make every pattern valid.
 
-## Compatibility and dependencies
+## Eight post-print end closures
 
-All existing parameter IDs and enum members remain; new members are appended. No side-count, cell, taper, compression, exact-unfolding, cap, ventilation, reinforcement, tab, modifier, anchor or material-partition path is replaced. Existing role body-name prefixes remain. The V3 color presets and custom RGB inputs are retained. New feature instances default to Automatic eyelet spacing; the fallback map for older definitions uses Manual and preserves the stored `connectionHolePitch`. Regenerated eyelet locations and dovetail dimensions intentionally change to fix their previous constraints, so review downstream face references and printed fit.
+Select **End Connection → Connection Type**. These generate actual complementary bodies, not decorative placeholders. Connections repeat at each cell's longitudinal cut. CAD clearance intentionally leaves mating bodies unmerged until assembly; the rest of the net remains connected through its integral hinges.
 
-Dependency order: reference rings/faces → full adjacency and cuts → exact development/layout → panel solids/eyelet rows → shared joint builder for closure and module interfaces → separate joint interference checks → hinges/anchors/modifiers → owner unions and PLA/TPU reservation or per-module unions → optional native references/guides. Insertion-check copies and envelopes are deleted before final role selection. Modifiers remain outside all structural unions and material subtractions.
+| Method | Generated design / retention | Tradeoffs and release |
+|---|---|---|
+| Sliding dovetail | Rounded key and clearance-offset receiver, segmented or continuous; optional terminal stop. | Rigid local joint; axial sliding and assembly order matter. A one-way stop does not prevent reverse withdrawal. |
+| Snap-fit hooks | Rounded-root cantilever, entry ramp, engagement tooth, enlarged deflection opening and exposed release pad. | Press the pad to release. Single-material spring response and fatigue require material-specific coupons. |
+| Interlocking finger joint | Alternating rounded rectangular fingers, coaxial holes and a separate continuous printed pin. | Good geometric alignment; install cord/cotter in the pin's keeper hole to retain it. Finger count must be odd. |
+| Pin-and-hole | Round clevis knuckles with aligned bores and a separate headed pin with keeper hole. | Local articulation about the pin axis; pin and retainer are separate assembly items. |
+| Lacing eyelets | Reinforced normal holes with configurable rows. | Flexible transition; cord is installed after printing and is not generated or load-rated. |
+| Hook-and-slot | Headed stud enters a large keyhole, then slides along the narrow slot; integral side detents obstruct the return path. | Lift, slide and flex the receiver sides to release. Detent stiffness, access and repeated cycling require testing. |
+| Adjustable strap-and-loop | Integral perforated strap, receiving loop and headed button engaging the selected hole. | Bend/stretch the strap over the button for release. Requires a suitably compliant single material; the adjustment pitch is discrete. |
+| Screw/bolt closure | Reinforced aligned clevis lugs with hardware clearance bores and optional conical countersink. | Replaceable external hardware is required and not printed. Select compatible bolt length/head/nut and check access. |
 
-## What was verified
+All printed parts use the same selected filament. Cord, cotters and metal fasteners are external assembly items where stated. A printable hole or interlock does not prove secure retention. Avoid applying a CAD-only prototype to a person.
 
-See [connection_validation_results.json](connection_validation_results.json) for individual independent cases, including intended rejection of the unspaced keyed net. Every record marks actual Onshape regeneration and physical assembly as **not run/tested**. The matrix covers one, two, three, four and five eyelets, Auto/Manual, horizontal/along-edge layouts, compact pitch, projecting tabs, folded/net frames, side-count changes and taper; seam key counts, continuous rails, clearances, stops and conservative chamfer envelopes; and two/three modules with taper, custom dimensions, placement edges, retention choices and print layouts.
+### Common mechanical controls
 
-Source checks verify identifiers, helper references and import structure. Mesh tests check connected owners, open normal bores, collar spacing, disjoint mating solids, receiver-wall envelopes, continuous local insertion envelopes, internal hinge clearance and distinct module components. Native plane/mate-connector creation and `opChamfer` are API-reviewed, not executed by these tests. Physical fit, whole-assembly motion, removal force, creep, fatigue, padding pressure and orthopedic suitability remain unverified.
+Defaults are deliberately compact to clear the reference two-module tube. Enlarging a connector may require a larger cell or a different placement; the feature rejects interference rather than silently shrinking it.
+
+| Control | Default / effect |
+|---|---|
+| Connection count | 1 per cell seam or selected module interface. |
+| Connection width along seam | 6 mm. |
+| Reach across seam / free spring length | 6 mm. |
+| Flexible member thickness | 0.8 mm, at least the minimum wall. |
+| Connection fit clearance per side | 0.2 mm. |
+| Reinforcement / receiver wall | 1.2 mm. |
+| Root corner radius | 0.2 mm, limited by the spring thickness and actual profile edges. |
+| Connection position | 0.5 of the unused usable edge span; 0–1 changes placement. |
+| Swap male and receiver sides | Off; exchanges which edge carries each half. |
+| Reverse mechanical axial insertion | Off; reverses pin/rail direction and bayonet slide direction. |
+| Hook engagement | 0.6 mm. A slenderness/required-deflection guard rejects very short/thick beams; it is not a material strain certification. |
+| Printed pin / stud diameter | 3 mm. A printed pin includes a head, entry chamfer and transverse keeper hole. |
+| Pin entry chamfer | 0.2 mm; 0 disables it. |
+| Interlocking finger count | 3; choose an odd value up to 9 and increase width when needed. |
+| Strap positions / pitch / selected position | 4 / 4 mm / 2. The model shows the selected hole engaged; changing position changes overlap. |
+| Fastener diameter | 3 mm; the bore adds per-side clearance. |
+| Countersink / head diameter / depth | Off / 6 mm / 1 mm. Head recess must leave the minimum wall in the entry lug. |
+| Connection coupon only | Off. Produces two separated small mating panels and any loose printed pin. |
+
+Only relevant dimension groups appear for the selected type. Shared dimensions also size non-dovetail module couplers.
+
+## Dovetail details retained and corrected
+
+Both halves use one folded reference frame and are rigidly transported into the net. The cavity is an offset of the rounded male; the **requested receiver wall is outside the clearance cavity**. Neck width, rounded undercut, wall, attachment and profile radii are validated. Supports route below and around opposite sides of the receiver instead of crossing it.
+
+Receiver overhang and stop thickness are reserved after attachment clipping. Segments distribute evenly over the remaining span. One stop sits beyond the final segment. The existing continuous local translation envelope checks the whole male profiles and a conservative moving-owner prism against the receivers and mating panel. Folded output now reuses existing owner bodies and skips identity transformations; the envelope check is not disabled.
+
+Dovetail defaults remain width 4 mm, depth 2 mm, flare 15°, wall 1 mm, clearance 0.2 mm, radius 0.3 mm, two 6 mm keys with 2 mm minimum gap. Continuous rails, an optional real entry chamfer and a terminal end stop remain available. Whole-tube folding/assembly and compliant deformation are not simulated.
+
+## Independent modules
+
+**Structure layout → Independent single-material modules** removes inter-cell webs and retains one printable solid per cell. The default module connection is **Sliding keyed splice** for new selections; older saved Independent settings remain selectable.
+
+The Module connection selector stays visible in Tiling Connections so shared controls can reference a previously declared parameter; it affects geometry only in Independent single-material modules. Its dimensions and layout fields remain conditional.
+
+Supported methods are Independent, sliding keyed splice, continuous dovetail rail, tab-and-slot with a removable pin, pin-and-socket clevis, lacing and snap-fit. Tab/slot uses a rectangular central tongue and complementary outer fingers secured by the printed pin; pin/socket uses round knuckles. The same builders and fit controls serve end and module joints. One selected polygon edge is used per ring interface, keeping its couplers coaxial.
+
+Keyed/dovetail controls retain module width, engagement length, depth, flare, receiver wall, clearance, polygon edge, optional entry chamfer, stop or keeper-cord hole. Other mechanical module types use the common dimensions and a module polygon-edge selector. Lacing retains its row controls. A keeper-hole dovetail example needs increased depth, such as 6 mm width, 4 mm depth and a 1.5 mm keeper hole.
+
+Rigid or captured local joints can constrain the intended inter-cell transition. **Choose lacing where that boundary must flex freely.** A clevis provides rotation about its pin, not arbitrary flexibility or a proven anatomical load path.
+
+Mechanical module **nets require Spaced layout**; transformed hardware can collide in the unspaced exact development. Folded mode retains assembled coordinates. Default reference-envelope spacing is 14 mm; larger accessories can require more. Mating geometry and local clearances are checked, but a full multi-module assembly sequence is not proven.
+
+## Datums
+
+Optional named references use real Onshape construction-plane and mate-connector operations. No sketch is claimed to be a native datum.
+
+- `KRESLING_MASTER_ORIGIN__LONGITUDINAL_AXIS_Z`: actual coordinate connector at the folded origin; its +Z is the longitudinal axis.
+- `PRINT_BED_XY`: actual construction plane at Z=0.
+- `NET_SEAM_DATUM_01__A/B`: owner-attached seam midpoint coordinate references. +Z is axial, +X cross-seam and +Y lift/release. Reverse/swap controls update these frames.
+- `MODULE_INTERFACE_01__A/B`: corresponding references at the selected module ring edge.
+- `CELL_BASE_DATUM_01__FOLDED_REFERENCE`: optional assembled ring-center references, deliberately kept in the folded frame even in Net output.
+
+They live inside this custom feature; they are not separate editable history features. The master connector supplies a legitimate Z-axis reference without inventing an unsupported native datum-axis operation. Hardware centers may differ from the seam-reference origin.
+
+## Performance evidence and actual validation
+
+[performance_results.json](performance_results.json) records five-sample median **Python reference-planner** timings, not Onshape wall-clock times. It also records unchanged row geometry to 1e-8 mm, broad-phase candidates for 144 panels, and the modeling-call inventory for six eyelets. [benchmark_regeneration.py](benchmark_regeneration.py) reproduces the planner comparison without requiring an old checkout.
+
+[closure_validation_results.json](closure_validation_results.json) records nominal new-closure cases. [connection_validation_results.json](connection_validation_results.json) records eyelets, dovetails and module cases. Active checks include the original folded/net regression matrix, integral webs and full-length modifiers, all eight end types, all supported module families, multiple couplers, swapped/reversed joints, countersinks, separated coupons and a 12-sided six-cell net. Skipped broad-phase panel pairs are checked for zero mesh-volume overlap.
+
+Actual Onshape compilation/Parasolid operations, optional chamfers and native reference creation remain unexecuted here. Rounded geometry and countersinks are independently meshed, not a substitute for executing those CAD operations. Bambu export/import and slicing have not been tested. Snap/strap/detent deformation, whole-assembly insertion, support removal, fatigue, retention, pressure distribution and clinical use all need physical validation.
+
+## Compatibility
+
+The exported feature identifier, core geometry parameter IDs and Kressling V3 name are retained. Single and Modular layout tokens remain. Obsolete multi-material enum values and controls are removed intentionally; affected old instances must select a supported layout or be recreated. Enable optional modifiers directly. Per-material color controls are replaced by neutral solid/modifier colors, so old appearance selections may need to be reselected. Updated geometry can change downstream edge/face references.
