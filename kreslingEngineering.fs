@@ -548,6 +548,59 @@ precondition
             definition.couponOnly is boolean;
         }
     }
+    annotation { "Group Name" : "Tiling Connections", "Collapsed By Default" : true }
+    {
+        // Shared controls below compare this selector, so it must be declared
+        // here unconditionally, before any of those visibility conditions.
+        annotation { "Name" : "Module connection", "Default" : KSectionConnection.KEYED_SPLICE, "Description" : "Used only for independent modules. Lacing allows a flexible transition; keyed splices require sliding assembly." }
+        definition.sectionConnection is KSectionConnection;
+        if (definition.manufacturingMode == KManufacturing.MODULAR)
+        {
+        if (definition.sectionConnection == KSectionConnection.KEYED_SPLICE || definition.sectionConnection == KSectionConnection.DOVETAIL)
+        {
+            annotation { "Name" : "Connector width", "Description" : "Wide head dimension; a rigid local splice fixes the selected interface. Choose lacing where the boundary must flex." }
+            isLength(definition.moduleConnectorWidth, { (millimeter) : [2.5, 4, 10] } as LengthBoundSpec);
+            annotation { "Name" : "Engagement length", "Description" : "Key length along the selected polygon edge and insertion axis." }
+            isLength(definition.moduleEngagementLength, { (millimeter) : [3, 6, 30] } as LengthBoundSpec);
+            annotation { "Name" : "Connector depth" }
+            isLength(definition.moduleConnectorDepth, { (millimeter) : [1, 2, 5] } as LengthBoundSpec);
+            annotation { "Name" : "Fit clearance per side" }
+            isLength(definition.moduleFitClearance, { (millimeter) : [0.1, 0.2, 0.6] } as LengthBoundSpec);
+            annotation { "Name" : "Minimum receiver wall" }
+            isLength(definition.moduleReceiverWall, { (millimeter) : [0.6, 1, 3] } as LengthBoundSpec);
+            annotation { "Name" : "Connector flare angle" }
+            isAngle(definition.moduleFlareAngle, { (degree) : [5, 15, 30] } as AngleBoundSpec);
+            annotation { "Name" : "Connector placement - polygon edge", "Description" : "Zero-based edge i to (i+1) on each shared ring. One splice per interface keeps all keys on one insertion axis." }
+            isInteger(definition.moduleConnectorEdge, { (unitless) : [0, 0, 15] } as IntegerBoundSpec);
+            annotation { "Name" : "Retention method", "Default" : KModuleRetention.NONE }
+            definition.moduleRetention is KModuleRetention;
+            if (definition.moduleRetention == KModuleRetention.CORD)
+            {
+                annotation { "Name" : "Keeper cord hole diameter", "Description" : "Aligned holes through key and receiver; insert separate removable cord after sliding the joint together." }
+                isLength(definition.moduleKeeperD, { (millimeter) : [0.8, 1.5, 3] } as LengthBoundSpec);
+            }
+            annotation { "Name" : "Module insertion chamfer", "Default" : false }
+            definition.moduleLeadInEnabled is boolean;
+            if (definition.moduleLeadInEnabled)
+            {
+                annotation { "Name" : "Module chamfer size" }
+                isLength(definition.moduleLeadIn, { (millimeter) : [0.05, 0.2, 0.6] } as LengthBoundSpec);
+            }
+        }
+        if (definition.sectionConnection != KSectionConnection.INDEPENDENT && definition.sectionConnection != KSectionConnection.LACING && definition.sectionConnection != KSectionConnection.KEYED_SPLICE && definition.sectionConnection != KSectionConnection.DOVETAIL)
+        {
+            annotation { "Name" : "Module connector polygon edge" }
+            isInteger(definition.moduleMechanicalEdge, { (unitless) : [0, 0, 15] } as IntegerBoundSpec);
+        }
+        annotation { "Name" : "Module layout", "Default" : KModuleLayout.SPACED }
+        definition.moduleLayout is KModuleLayout;
+        if (definition.moduleLayout == KModuleLayout.SPACED)
+        {
+        annotation { "Name" : "Space between module reference envelopes" }
+        isLength(definition.moduleSpacing, { (millimeter) : [2, 14, 100] } as LengthBoundSpec);
+        }
+        }
+    }
     if (definition.seamConnection != KSeamConnection.OPEN && definition.seamConnection != KSeamConnection.LACING && definition.seamConnection != KSeamConnection.DOVETAIL ||
         definition.manufacturingMode == KManufacturing.MODULAR && definition.sectionConnection != KSectionConnection.INDEPENDENT && definition.sectionConnection != KSectionConnection.LACING && definition.sectionConnection != KSectionConnection.KEYED_SPLICE && definition.sectionConnection != KSectionConnection.DOVETAIL)
     {
@@ -653,57 +706,6 @@ precondition
         annotation { "Name" : "One-way axial end stop", "Default" : false, "Description" : "Stops further insertion in one direction; does not lock both axial directions or establish retention strength." }
         definition.dovetailStop is boolean;
     }
-    }
-    annotation { "Group Name" : "Tiling Connections", "Collapsed By Default" : true }
-    {
-        if (definition.manufacturingMode == KManufacturing.MODULAR)
-        {
-        annotation { "Name" : "Module connection", "Default" : KSectionConnection.KEYED_SPLICE, "Description" : "Independent keeps pieces separate. Lacing allows a flexible transition. A keyed splice fixes the local interface and requires sliding assembly." }
-        definition.sectionConnection is KSectionConnection;
-        if (definition.sectionConnection == KSectionConnection.KEYED_SPLICE || definition.sectionConnection == KSectionConnection.DOVETAIL)
-        {
-            annotation { "Name" : "Connector width", "Description" : "Wide head dimension; a rigid local splice fixes the selected interface. Choose lacing where the boundary must flex." }
-            isLength(definition.moduleConnectorWidth, { (millimeter) : [2.5, 4, 10] } as LengthBoundSpec);
-            annotation { "Name" : "Engagement length", "Description" : "Key length along the selected polygon edge and insertion axis." }
-            isLength(definition.moduleEngagementLength, { (millimeter) : [3, 6, 30] } as LengthBoundSpec);
-            annotation { "Name" : "Connector depth" }
-            isLength(definition.moduleConnectorDepth, { (millimeter) : [1, 2, 5] } as LengthBoundSpec);
-            annotation { "Name" : "Fit clearance per side" }
-            isLength(definition.moduleFitClearance, { (millimeter) : [0.1, 0.2, 0.6] } as LengthBoundSpec);
-            annotation { "Name" : "Minimum receiver wall" }
-            isLength(definition.moduleReceiverWall, { (millimeter) : [0.6, 1, 3] } as LengthBoundSpec);
-            annotation { "Name" : "Connector flare angle" }
-            isAngle(definition.moduleFlareAngle, { (degree) : [5, 15, 30] } as AngleBoundSpec);
-            annotation { "Name" : "Connector placement - polygon edge", "Description" : "Zero-based edge i to (i+1) on each shared ring. One splice per interface keeps all keys on one insertion axis." }
-            isInteger(definition.moduleConnectorEdge, { (unitless) : [0, 0, 15] } as IntegerBoundSpec);
-            annotation { "Name" : "Retention method", "Default" : KModuleRetention.NONE }
-            definition.moduleRetention is KModuleRetention;
-            if (definition.moduleRetention == KModuleRetention.CORD)
-            {
-                annotation { "Name" : "Keeper cord hole diameter", "Description" : "Aligned holes through key and receiver; insert separate removable cord after sliding the joint together." }
-                isLength(definition.moduleKeeperD, { (millimeter) : [0.8, 1.5, 3] } as LengthBoundSpec);
-            }
-            annotation { "Name" : "Module insertion chamfer", "Default" : false }
-            definition.moduleLeadInEnabled is boolean;
-            if (definition.moduleLeadInEnabled)
-            {
-                annotation { "Name" : "Module chamfer size" }
-                isLength(definition.moduleLeadIn, { (millimeter) : [0.05, 0.2, 0.6] } as LengthBoundSpec);
-            }
-        }
-        if (definition.sectionConnection != KSectionConnection.INDEPENDENT && definition.sectionConnection != KSectionConnection.LACING && definition.sectionConnection != KSectionConnection.KEYED_SPLICE && definition.sectionConnection != KSectionConnection.DOVETAIL)
-        {
-            annotation { "Name" : "Module connector polygon edge" }
-            isInteger(definition.moduleMechanicalEdge, { (unitless) : [0, 0, 15] } as IntegerBoundSpec);
-        }
-        annotation { "Name" : "Module layout", "Default" : KModuleLayout.SPACED }
-        definition.moduleLayout is KModuleLayout;
-        if (definition.moduleLayout == KModuleLayout.SPACED)
-        {
-        annotation { "Name" : "Space between module reference envelopes" }
-        isLength(definition.moduleSpacing, { (millimeter) : [2, 14, 100] } as LengthBoundSpec);
-        }
-        }
     }
     if (definition.seamConnection == KSeamConnection.LACING || (definition.manufacturingMode == KManufacturing.MODULAR && definition.sectionConnection == KSectionConnection.LACING))
     {
@@ -979,8 +981,16 @@ precondition
                 const uA = kEdgeInward(other.pts, cr.ia, other.c);
                 const uB = kEdgeInward(face.pts, e, face.c);
                 const ridge = dot(other.n, uB) + dot(face.n, uA) > 1e-8;
-                var creaseHalfGap = halfGap;
-
+                var gA = halfGap;
+                var gB = halfGap;
+                // At convex creases the inward-thickened panels converge.
+                // Reserve their plane-intersection setback plus clearance.
+                if (ridge)
+                {
+                    const shift = kOffset(other.n, face.n, other.t, face.t);
+                    gA = max(gA, dot(shift, uA) + clearance / 2);
+                    gB = max(gB, dot(shift, uB) + clearance / 2);
+                }
                 gaps[cr.a][cr.ia] = gA;
                 gaps[f][e] = gB;
                 cr.outer = ridge != definition.invertHinges;

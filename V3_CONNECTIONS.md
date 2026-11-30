@@ -92,6 +92,8 @@ Dovetail defaults remain width 4 mm, depth 2 mm, flare 15°, wall 1 mm, clearanc
 
 **Structure layout → Independent single-material modules** removes inter-cell webs and retains one printable solid per cell. The default module connection is **Sliding keyed splice** for new selections; older saved Independent settings remain selectable.
 
+The Module connection selector stays visible in Tiling Connections so shared controls can reference a previously declared parameter; it affects geometry only in Independent single-material modules. Its dimensions and layout fields remain conditional.
+
 Supported methods are Independent, sliding keyed splice, continuous dovetail rail, tab-and-slot with a removable pin, pin-and-socket clevis, lacing and snap-fit. Tab/slot uses a rectangular central tongue and complementary outer fingers secured by the printed pin; pin/socket uses round knuckles. The same builders and fit controls serve end and module joints. One selected polygon edge is used per ring interface, keeping its couplers coaxial.
 
 Keyed/dovetail controls retain module width, engagement length, depth, flare, receiver wall, clearance, polygon edge, optional entry chamfer, stop or keeper-cord hole. Other mechanical module types use the common dimensions and a module polygon-edge selector. Lacing retains its row controls. A keeper-hole dovetail example needs increased depth, such as 6 mm width, 4 mm depth and a 1.5 mm keeper hole.

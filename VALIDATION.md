@@ -84,6 +84,16 @@ See the complete commands in [README.md](README.md). Install [requirements-valid
 
 The reference uses 48-sided circle meshes, tessellated corner arcs and a positional simplification tolerance of 1e-5 mm. Connectivity excludes only components below 1e-7 mm³. Coincident-surface Boolean residue is bounded by mesh surface area times four positional tolerances; that numerical bound is not a designed gap. Analytic Onshape geometry may classify near-tolerance contacts differently.
 
+## Compiler-feedback correction: UI scope and missing crease setbacks
+
+The user compiled the previous revision in Onshape and reported precondition-analysis errors for `sectionConnection`, plus an unused `creaseHalfGap` and undefined `gA`/`gB`. These were actual defects in the source despite the earlier independent mesh suite passing.
+
+- The module selector is now declared unconditionally in Tiling Connections, before every shared visibility comparison. Previously it was declared later and inside a conditional block; comparisons outside that block could not use it. Module-specific dimensions still appear only in modular layout.
+- Removing the old multi-material branch had accidentally removed the gap initialization and convex-clearance calculation with it. Both setbacks now start from `halfGap`; convex creases again enlarge them using the inward panel plane intersection and half the clearance. The unused intermediate variable is removed. This restores the single-material equation already used by the numerical reference.
+- The source guard now checks ordered, scoped UI dependencies and the presence/order of the complete executable crease-setback block. Seven regression tests cover valid/invalid scopes, forward references and deleted gap calculations. Both new guards reject the previous broken revision independently.
+
+These checks address the reported source causes. The corrected file has not yet been recompiled or regenerated in Onshape; static checks and numerical geometry are not a substitute for that acceptance test.
+
 ## Compiler corrections retained
 
 Earlier user-reported parser errors led to these source fixes:
@@ -106,4 +116,4 @@ The static guards cover these known issues; they do not establish successful rec
 
 Whole-assembly motion, arbitrary parameter combinations, neutral-axis allowance, printability, pressure distribution, load capacity and clinical suitability remain unverified. This CAD prototype must not be treated as a validated medical device.
 
-Source SHA-256: `4e08baac914304bcafd4fc44438183fcac67218e0c460beb6317afe0e53467c8`.
+Source SHA-256: `62514d6a6e20d828918e1a6a3482183a05e100ffdd1e6b288d586a1ad06872ac`.

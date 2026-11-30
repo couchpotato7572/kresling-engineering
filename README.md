@@ -32,6 +32,7 @@ The checks use independent NumPy/Shapely/Manifold geometry and source guards. **
 python -m venv .venv
 .venv/bin/pip install -r requirements-validation.txt
 .venv/bin/python check_featurescript_source.py
+.venv/bin/python -m unittest test_featurescript_source -v
 .venv/bin/python verify_geometry.py
 .venv/bin/python -m unittest verify_refinements -v
 .venv/bin/python verify_single_material.py
