@@ -76,6 +76,9 @@ class Dovetail:
     continuous:bool=False
     stop:bool=False
     keeper:float=0
+    exterior:bool=False
+    reverse:bool=False
+    standoff:float=0
     lead_in:float=0
 
 
@@ -88,7 +91,8 @@ def joint_profiles(c,f,g,cr,d=Dovetail()):
     v0,v1=ra['ids'][ia],ra['ids'][(ia+1)%len(ra['ids'])]
     p0=ra['p'][ia] if v0<v1 else ra['p'][(ia+1)%len(ra['p'])]
     p1=ra['p'][(ia+1)%len(ra['p'])] if v0<v1 else ra['p'][ia]
-    ev=v.unit(p1-p0);inside=v.unit(ra['n']+rb['n']);across=v.unit(np.cross(ev,inside))
+    if d.reverse != d.exterior:p0,p1=p1,p0
+    ev=v.unit(p1-p0);inside=(-1 if d.exterior else 1)*v.unit(ra['n']+rb['n']);across=v.unit(np.cross(ev,inside))
     ua,ub=v.inward(ra,ia),v.inward(rb,ib)
     if across@ub<0:across=-across
     angle=math.radians(d.angle);neck=d.width-2*d.depth*math.tan(angle)
@@ -98,9 +102,10 @@ def joint_profiles(c,f,g,cr,d=Dovetail()):
     h=d.width/2+d.clearance/math.tan((math.pi/2-angle)/2)+d.wall
     male_left,male_right=-2*d.wall-2*d.clearance,-d.wall-2*d.clearance
     female_left,female_right=d.depth+d.clearance,d.depth+d.clearance+d.wall
-    bed_a=(max(-male_left*(across@ra['n']),-male_right*(across@ra['n']))+.05)/(inside@ra['n'])
-    bed_b=(max(-female_left*(across@rb['n']),-female_right*(across@rb['n']))+.05)/(inside@rb['n'])
-    bottom=max(max((ff['t']+d.clearance+maxx*abs(across@ff['n']))/(inside@ff['n']) for ff in [ra,rb]),max(bed_a,bed_b)+d.wall+d.clearance+.05)
+    normal_a=(-1 if d.exterior else 1)*ra['n'];normal_b=(-1 if d.exterior else 1)*rb['n']
+    bed_a=(max(-male_left*(across@normal_a),-male_right*(across@normal_a))+.05)/(inside@normal_a)
+    bed_b=(max(-female_left*(across@normal_b),-female_right*(across@normal_b))+.05)/(inside@normal_b)
+    bottom=max(max(((0 if d.exterior else ff['t'])+d.clearance+maxx*abs(across@ff['n']))/(inside@((-1 if d.exterior else 1)*ff['n'])) for ff in [ra,rb]),max(bed_a,bed_b)+d.wall+d.clearance+.05)+d.standoff
     ycenter=h+bottom
     def project(points):return np.column_stack([(points-p0)@across,(points-p0)@inside])
     def base(face,u,gap):
@@ -119,8 +124,8 @@ def joint_profiles(c,f,g,cr,d=Dovetail()):
         foot=box(xmin,route,xmax,route+d.wall)
         root_branch=MultiPoint(np.vstack([root,np.asarray(foot.exterior.coords)[:-1]])).convex_hull
         return root_branch.union(box(min(left,xmin),route,max(right,xmax),route+d.wall)).union(box(left,route,right,ycenter+top))
-    arm_a=support(base(ra,ua,g[a][ia]),male_left,male_right,neck/2,ra['n'])
-    arm_b=support(base(rb,ub,g[b][ib]),female_left,female_right,d.width/2,rb['n'])
+    arm_a=support(base(ra,ua,g[a][ia]),male_left,male_right,neck/2,normal_a)
+    arm_b=support(base(rb,ub,g[b][ib]),female_left,female_right,d.width/2,normal_b)
     male=male_shape.union(neck_shape).union(arm_a)
     outer=rounded(box(-d.wall-d.clearance,ycenter-h,d.depth+d.clearance+d.wall,ycenter+h),min(d.radius,d.wall/3))
     mouth=box(-d.wall-d.clearance-.1,ycenter-neck/2-d.clearance,.25,ycenter+neck/2+d.clearance)
@@ -175,9 +180,10 @@ def closure_parts(c,f,g,cr,d=Dovetail()):
     maxx=d.depth+2*d.wall+2*d.clearance
     male_left,male_right=-2*d.wall-2*d.clearance,-d.wall-2*d.clearance
     female_left,female_right=d.depth+d.clearance,d.depth+d.clearance+d.wall
-    bed_a=(max(-male_left*(across@ra['n']),-male_right*(across@ra['n']))+.05)/(inside@ra['n'])
-    bed_b=(max(-female_left*(across@rb['n']),-female_right*(across@rb['n']))+.05)/(inside@rb['n'])
-    yc=h+max(max((ff['t']+d.clearance+maxx*abs(across@ff['n']))/(inside@ff['n']) for ff in [ra,rb]),max(bed_a,bed_b)+d.wall+d.clearance+.05)
+    normal_a=(-1 if d.exterior else 1)*ra['n'];normal_b=(-1 if d.exterior else 1)*rb['n']
+    bed_a=(max(-male_left*(across@normal_a),-male_right*(across@normal_a))+.05)/(inside@normal_a)
+    bed_b=(max(-female_left*(across@normal_b),-female_right*(across@normal_b))+.05)/(inside@normal_b)
+    yc=h+max(max(((0 if d.exterior else ff['t'])+d.clearance+maxx*abs(across@ff['n']))/(inside@((-1 if d.exterior else 1)*ff['n'])) for ff in [ra,rb]),max(bed_a,bed_b)+d.wall+d.clearance+.05)+d.standoff
     outer=rounded(box(-d.wall-d.clearance,yc-h,d.depth+d.clearance+d.wall,yc+h),min(d.radius,d.wall/3))
     travel=length+2*d.clearance
     for i in range(count):

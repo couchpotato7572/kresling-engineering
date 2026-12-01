@@ -3,14 +3,14 @@
   "planner": [
     {
       "mode": "manual",
-      "before_ms": 17.524313000194525,
-      "after_ms": 4.254921000210743,
+      "before_ms": 17.95125500211725,
+      "after_ms": 4.583109999657609,
       "geometry_equal_at_mm": 1e-08
     },
     {
       "mode": "automatic",
-      "before_ms": 18.62228799973309,
-      "after_ms": 12.334240000200225,
+      "before_ms": 16.43172100011725,
+      "after_ms": 10.204464000707958,
       "geometry_equal_at_mm": 1e-08
     }
   ],

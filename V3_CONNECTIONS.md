@@ -1,6 +1,8 @@
-# Single-material connections and regeneration update
+# Connection dimensions and tradeoffs (V5.1)
 
-Use the complete [kreslingEngineering.fs](kreslingEngineering.fs), replacing the whole Feature Studio editor including its starter header. The feature is **Kressling V3**, pinned to FeatureScript/library 2144. The existing ring/facet math, exact cut development, taper schedules, alternation, caps, vents, ribs, tabs and crease settings are retained.
+[V51_CORRECTIONS.md](V51_CORRECTIONS.md) is the current reference for independent TPU/modifier switches, interior/exterior placement, common bed orientation and safe Boolean targets. The tables below retain the closure sizing and mechanical tradeoffs.
+
+Use the complete [kreslingEngineering.fs](kreslingEngineering.fs), replacing the whole Feature Studio editor including its starter header. The feature is **Kressling V5.1**, pinned to FeatureScript/library 2144. The existing ring/facet math, exact cut development, taper schedules, alternation, caps, vents, ribs, tabs and crease settings are retained.
 
 This is a CAD prototype generator. **Onshape compilation, Parasolid regeneration, whole-assembly motion and physical tests have not been performed for this revision.** Mesh tests below do not execute FeatureScript. No load capacity, fatigue life, retention force or orthopedic suitability is established.
 
@@ -8,7 +10,7 @@ This is a CAD prototype generator. **Onshape compilation, Parasolid regeneration
 
 ## What changed
 
-- Single material only. The two layouts are one connected structure or independent modules. Material combinations, alternate-material webs, captive anchors, material assignment and fold-specific material controls are removed, rather than hidden.
+- V5.1 independently enables separate TPU hinge components and nonprinting modifiers. Both work with continuous or modular layouts; see [V51_CORRECTIONS.md](V51_CORRECTIONS.md) for the current controls and query/placement fixes.
 - Eyelet pairs are solved once, valid manual pitch skips the maximum-pitch search, and collars/holes are batched per panel.
 - Conservative analytical bounding boxes reject distant collision candidates before exact tests. Candidate contacts still receive the original geometric checks. Modifier trimming uses the same broad phase. The 0.0001 mm box padding is a numerical guard, not a manufacturing clearance.
 - Folded joints skip identity transforms and reference copies. Axial knuckles use one bore tool per owner instead of one per finger.
@@ -51,7 +53,7 @@ Select **End Connection → Connection Type**. These generate actual complementa
 | Adjustable strap-and-loop | Integral perforated strap, receiving loop and headed button engaging the selected hole. | Bend/stretch the strap over the button for release. Requires a suitably compliant single material; the adjustment pitch is discrete. |
 | Screw/bolt closure | Reinforced aligned clevis lugs with hardware clearance bores and optional conical countersink. | Replaceable external hardware is required and not printed. Select compatible bolt length/head/nut and check access. |
 
-All printed parts use the same selected filament. Cord, cotters and metal fasteners are external assembly items where stated. A printable hole or interlock does not prove secure retention. Avoid applying a CAD-only prototype to a person.
+End hardware and assembly pins use the primary material; optional captive TPU hinge components are separate bodies. Cord, cotters and metal fasteners are external assembly items where stated. A printable hole or interlock does not prove secure retention. Avoid applying a CAD-only prototype to a person.
 
 ### Common mechanical controls
 
@@ -90,7 +92,7 @@ Dovetail defaults remain width 4 mm, depth 2 mm, flare 15°, wall 1 mm, clearanc
 
 ## Independent modules
 
-**Structure layout → Independent single-material modules** removes inter-cell webs and retains one printable solid per cell. The default module connection is **Sliding keyed splice** for new selections; older saved Independent settings remain selectable.
+**Structure layout → Independent modules** removes inter-cell webs and retains one printable solid per cell. The default module connection is **Sliding keyed splice** for new selections; older saved Independent settings remain selectable.
 
 The Module connection selector stays visible in Tiling Connections so shared controls can reference a previously declared parameter; it affects geometry only in Independent single-material modules. Its dimensions and layout fields remain conditional.
 
@@ -124,4 +126,4 @@ Actual Onshape compilation/Parasolid operations, optional chamfers and native re
 
 ## Compatibility
 
-The exported feature identifier, core geometry parameter IDs and Kressling V3 name are retained. Single and Modular layout tokens remain. Obsolete multi-material enum values and controls are removed intentionally; affected old instances must select a supported layout or be recreated. Enable optional modifiers directly. Per-material color controls are replaced by neutral solid/modifier colors, so old appearance selections may need to be reselected. Updated geometry can change downstream edge/face references.
+The exported feature identifier and core geometry parameter IDs remain. The display name is Kressling V5.1. Single and Modular layout tokens remain; TPU/modifiers use independent switches. Older removed material-mode enum values require migration/recreation. New instances default to Exterior; existing instances without the side parameter retain Interior until explicitly changed. Geometry changes can affect downstream edge/face references.

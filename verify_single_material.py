@@ -29,6 +29,8 @@ class Settings:
     countersink:bool=False
     reverse:bool=False
     swap:bool=False
+    exterior:bool=False
+    standoff:float=0
 
 
 def rounded(poly,radius):
@@ -46,8 +48,8 @@ def rounded(poly,radius):
 def frame(c,faces,g,cr,d,span,minx,maxx,half):
     a,b=faces[cr['a']],faces[cr['b']];ra=dict(a,p=a['ref_p'],n=a['ref_n']);rb=dict(b,p=b['ref_p'],n=b['ref_n'])
     i=cr['ia'];p0,p1=(ra['p'][i],ra['p'][(i+1)%len(ra['p'])]) if ra['ids'][i]<ra['ids'][(i+1)%len(ra['p'])] else (ra['p'][(i+1)%len(ra['p'])],ra['p'][i])
-    if d.reverse:p0,p1=p1,p0
-    ev=v.unit(p1-p0);y=v.unit(ra['n']+rb['n']);x=v.unit(np.cross(ev,y));ua,ub=v.inward(ra,i),v.inward(rb,cr['ib'])
+    if d.reverse != d.exterior:p0,p1=p1,p0
+    ev=v.unit(p1-p0);y=(-1 if d.exterior else 1)*v.unit(ra['n']+rb['n']);x=v.unit(np.cross(ev,y));ua,ub=v.inward(ra,i),v.inward(rb,cr['ib'])
     if x@ub<0:x=-x
     ga,gb=g[cr['a']][i],g[cr['b']][cr['ib']]
     interval=[c.relief,np.linalg.norm(p1-p0)-c.relief]
@@ -55,7 +57,7 @@ def frame(c,faces,g,cr,d,span,minx,maxx,half):
     available=interval[1]-interval[0];used=d.count*span+(d.count-1)*d.clearance
     assert available>=used,'connection span does not fit'
     maxx=max(abs(minx),abs(maxx))+d.wall
-    bottom=max(max((face['t']+d.clearance+maxx*abs(x@face['n']))/(y@face['n']) for face in [ra,rb]),d.wall+d.clearance+.1)
+    bottom=max(max(((0 if d.exterior else face['t'])+d.clearance+maxx*abs(x@face['n']))/(y@((-1 if d.exterior else 1)*face['n'])) for face in [ra,rb]),d.wall+d.clearance+.1)+d.standoff
     height=bottom+half+d.wall+d.clearance
     stations=[interval[0]+(available-used)*d.position+i*(span+d.clearance)+span/2 for i in range(d.count)]
     return dict(p0=p0,ev=ev,x=x,y=y,a=ra,b=rb,ua=ua,ub=ub,ga=ga,gb=gb,root=max(c.overlap,.8),height=height,half=half,stations=stations)
@@ -69,7 +71,7 @@ def rr(poly,origin,x,y,axis,length,radius):return section(rounded(poly,radius),o
 def mount(raw,F,side,start,length,left,right,top,owner,faces,c,d):
     face=F['a'] if side==0 else F['b'];inside=F['ua'] if side==0 else F['ub'];gap=F['ga'] if side==0 else F['gb'];origin=F['p0']+start*F['ev'];x,y=F['x'],F['y']
     root=u.rectangle(origin,inside,face['n'],gap,gap+F['root'],face['t']-.8,face['t']);root=np.column_stack([(root-origin)@x,(root-origin)@y])
-    xmin,ymin=root.min(axis=0);xmax=root[:,0].max();bed=(max(-left*(x@face['n']),-right*(x@face['n']))+.05)/(y@face['n'])
+    xmin,ymin=root.min(axis=0);xmax=root[:,0].max();normal=(-1 if d.exterior else 1)*face['n'];bed=(max(-left*(x@normal),-right*(x@normal))+.05)/(y@normal)
     route=max(bed,min(ymin,F['height']-F['half']-d.clearance-d.wall));assert route+d.wall<=F['height']-F['half']-d.clearance+1e-6,'support bed route'
     foot=box(xmin,route,xmax,route+d.wall);support=MultiPoint(np.vstack([root,np.asarray(foot.exterior.coords)[:-1]])).convex_hull
     support=support.union(box(min(left,xmin),route,max(right,xmax),route+d.wall)).union(box(left,route,right,F['height']+top))
@@ -156,7 +158,7 @@ def build_pair(c,faces,g,cr,kind,d=Settings()):
     return parts,pins
 
 
-def validate_parts(c,faces,links,g,parts,pins,net=False,modular=False):
+def validate_parts(c,faces,links,g,parts,pins,net=False,modular=False,allow_below=False):
     panels=[v.extrude(v.inset(f,gs),f['n'],f['t']) for f,gs in zip(faces,g)]
     for i,(part,owner) in enumerate(parts):
         assert len(u.components(part))==1,'connection disconnected'
@@ -164,7 +166,7 @@ def validate_parts(c,faces,links,g,parts,pins,net=False,modular=False):
         for j,panel in enumerate(panels):
             if j!=owner:assert u.vol(part^panel)<1e-7,f'connection hits panel {j}'
         for other,_ in parts[:i]:assert u.vol(part^other)<1e-7,'mating parts intersect'
-        if net:assert part.to_mesh().vert_properties[:,2].min()>=-1e-4,'connection below bed'
+        if net and not allow_below:assert part.to_mesh().vert_properties[:,2].min()>=-1e-4,'connection below bed'
     webs=[]
     for l in links:
         if modular and faces[l['a']]['cell']!=faces[l['b']]['cell']:continue

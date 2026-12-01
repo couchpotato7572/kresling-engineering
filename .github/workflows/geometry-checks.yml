@@ -33,5 +33,7 @@ jobs:
         run: python verify_single_material.py
       - name: Verify V3 eyelet and module connection matrix
         run: python verify_connections_v3.py
+      - name: Verify V5.1 query ownership, placement and TPU combinations
+        run: python verify_v51.py
       - name: Benchmark numerical planning and broad-phase candidates
         run: python benchmark_regeneration.py

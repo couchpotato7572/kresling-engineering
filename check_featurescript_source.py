@@ -100,10 +100,19 @@ def check(path=Path(__file__).with_name('kreslingEngineering.fs')):
     definitions = set(re.findall(r'function\s+(k\w+)\(', source))
     calls = set(re.findall(r'\b(k[A-Z]\w*)\s*\(', source))
     assert calls <= definitions, f'Missing helper functions: {calls - definitions}'
-    assert '"keepTools" : true' in source
+    assert '"keepTools" : keepTools' in source
+    assert 'id + "reserveTPU"' in source
     assert 'MODIFIER_ONLY_NOT_PRINT__crease_' in source
     assert 'definition = mergeMaps(K_MANUFACTURING_DEFAULTS, definition)' in source
-    assert not re.search(r'\b(?:TPU|tpu\w*|MULTI|MULTI_MODIFIERS|KAnchorProfile|KDovetailMaterial)\b', source), 'Obsolete multi-material implementation remains'
+    assert 'definition.tpuEnabled is boolean;' in precondition
+    assert 'definition.modifierEnabled is boolean;' in precondition
+    assert source.count('BooleanOperationType.SUBTRACTION') == 1, 'Subtraction bypasses the disjoint-query guard'
+    for helper in ('kBatchCut', 'kCircleCut'):
+        body = source.split('function ' + helper + '(', 1)[1].split('\nfunction ', 1)[0]
+        capture = body.find('kSolidSnapshot(context, target)')
+        creation = body.find('newSketchOnPlane' if helper == 'kCircleCut' else 'kCircleBatch')
+        assert 0 <= capture < creation, 'Targets must be captured before tool creation'
+    assert 'qIntersection([targetBodies, toolBodies])' in source
     assert 'row.cellTwist' in source and 'hit["type"]' in source
     print(f'Source checks passed: {len(scalar + typed)} unique parameter IDs, {len(definitions)} complete helpers. Onshape compilation is still required.')
 
