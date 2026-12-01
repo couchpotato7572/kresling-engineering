@@ -6,7 +6,7 @@ This package is a complete source implementation of a **static folded design and
 
 **Mechanical scope:** this is an open-seam, compliant prototype generator. Compression changes the designed triangle dimensions. It does not predict the motion, load capacity, locking, or fatigue life of a fixed printed specimen. Finite-thickness hinge bend allowances are not solved.
 
-Current single-material closures, module connections, eyelets and native references are documented in [V3_CONNECTIONS.md](V3_CONNECTIONS.md); slicer-only volumes and export are in [MANUFACTURING.md](MANUFACTURING.md). The original parameter reference below still applies to the common geometry.
+Current V5.1 query fixes, independent TPU/modifier controls, inside/outside connections and print orientation are documented in [V51_CORRECTIONS.md](V51_CORRECTIONS.md). Closure dimensions and comparisons are in [V3_CONNECTIONS.md](V3_CONNECTIONS.md); slicer-only volumes and export are in [MANUFACTURING.md](MANUFACTURING.md). The original parameter reference below still applies to the common geometry.
 
 ## Files and installation
 
@@ -17,13 +17,13 @@ Current single-material closures, module connections, eyelets and native referen
 
 1. Create a **Feature Studio** in Onshape.
 2. Click inside the code editor, press Ctrl+A (Cmd+A on macOS), and replace all its text with `kreslingEngineering.fs`. Remove the starter header along with the rest of the starter text; the pasted file already contains its own header. The first two lines must remain `FeatureScript 2144;` and the matching `2144.0` common-library import. Version 2144 intentionally matches your source; it is not presented as the newest language version.
-3. Commit the Feature Studio and add **Kressling V3** to a Part Studio using the custom-feature button.
+3. Commit the Feature Studio and add **Kressling V5.1** to a Part Studio using the custom-feature button.
 4. Start with the defaults. The expected result is one solid, six sides, one cell, 60 mm circumdiameter, 30 mm reference height, 75° twist, and open ends.
 5. Follow the Onshape acceptance checklist in `VALIDATION.md` before relying on an export. If your document upgrades the FeatureScript version, upgrade the header and library import together and recheck regeneration.
 
 For a folded model, select **Folded solid**. For the corresponding net, select **Printable net** while retaining every geometry, material, clearance, and accessory setting. Use separate Part Studios or configurations for the two representations. Changing compression or twist requires regenerating the matching net.
 
-The net's outer reference surface lies on Z = 0; material extends in +Z. Rotation changes its XY orientation, not its geometry. Hide crease guides and select only the solid when exporting STL or 3MF. The guide sketches are reference geometry, not engraved text or printable fold markings.
+Before the final build-face transform the net's outer reference surface lies on Z = 0 and material extends in +Z. V5.1 can turn the net over and move printable bodies onto the bed; TPU and modifier parts follow the same transform. Rotation changes orientation, not panel geometry. Hide crease guides and export only the intended printable material components; export nonprinting modifiers separately. The guide sketches are reference geometry, not engraved text or printable fold markings.
 
 ## Analysis of the supplied script
 
@@ -287,4 +287,4 @@ API names and schemas were checked against these published references. This does
 
 ## Single-material connections and performance
 
-[V3_CONNECTIONS.md](V3_CONNECTIONS.md) is the current reference for all eight end closures, module connections, native references, eyelet spacing, performance changes and migration. [MANUFACTURING.md](MANUFACTURING.md) covers the single-filament modifier/export workflow. Removed material-specific controls are no longer supported. The core geometry equations and controls above remain; the displayed feature name is **Kressling V3**.
+[V3_CONNECTIONS.md](V3_CONNECTIONS.md) is the current reference for all eight end closures, module connections, native references, eyelet spacing, performance changes and migration. [MANUFACTURING.md](MANUFACTURING.md) covers material roles and the modifier/export workflow. TPU is restored through an independent switch; see V51_CORRECTIONS.md for the supported captive-web controls and obsolete-mode migration. The core geometry equations and controls above remain; the displayed feature name is **Kressling V5.1**.

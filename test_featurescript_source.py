@@ -1,8 +1,9 @@
 """Regressions for compiler errors that independent mesh tests cannot catch."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
-from check_featurescript_source import check_precondition_order, check_crease_gap_source
+from check_featurescript_source import check, check_precondition_order, check_crease_gap_source
 
 
 class SourceRegressionTests(unittest.TestCase):
@@ -59,6 +60,22 @@ class SourceRegressionTests(unittest.TestCase):
         source = Path(__file__).with_name('kreslingEngineering.fs').read_text()
         with self.assertRaisesRegex(AssertionError, 'Missing'):
             check_crease_gap_source(source.replace('gA = max(gA, dot(shift, uA) + clearance / 2);', ''))
+
+    def test_late_or_missing_target_capture_is_rejected(self):
+        source = Path(__file__).with_name('kreslingEngineering.fs').read_text()
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'broken.fs'
+            path.write_text(source.replace('const targets = kSolidSnapshot(context, target);', 'const targets = target;'))
+            with self.assertRaisesRegex(AssertionError, 'before tool creation'):
+                check(path)
+
+    def test_subtraction_bypassing_guard_is_rejected(self):
+        source = Path(__file__).with_name('kreslingEngineering.fs').read_text()
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'broken.fs'
+            path.write_text(source + '\nfunction kBypass(context is Context, id is Id) { opBoolean(context, id, {"operationType" : BooleanOperationType.SUBTRACTION}); }\n')
+            with self.assertRaisesRegex(AssertionError, 'bypasses'):
+                check(path)
 
 
 if __name__ == '__main__':

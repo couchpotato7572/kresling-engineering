@@ -232,7 +232,7 @@ def module_solids(c,net,spaced,d,edge=0):
         webs.append((web,fa['cell']))
     for cr in module_edges(f,c,edge):
         for part,owner,_ in r.closure_parts(c,f,g,cr,d):
-            if net:assert part.to_mesh().vert_properties[:,2].min()>=-1e-4,'joint below bed'
+            if net and not d.exterior:assert part.to_mesh().vert_properties[:,2].min()>=-1e-4,'joint below bed'
             for j,panel in enumerate(panels):
                 if j!=owner:assert m.vol(part^panel)<1e-7,'splice hits another panel; use spaced layout'
             for web,_ in webs:assert m.vol(part^web)<1e-7,'splice blocks an internal hinge'

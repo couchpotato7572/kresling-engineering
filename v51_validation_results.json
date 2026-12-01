@@ -1,0 +1,1224 @@
+[
+  {
+    "kind": "snap",
+    "mode": "net",
+    "placement": "exterior",
+    "tpu": true,
+    "modifiers": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "finger",
+    "mode": "net",
+    "placement": "exterior",
+    "tpu": true,
+    "modifiers": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "pin",
+    "mode": "net",
+    "placement": "exterior",
+    "tpu": true,
+    "modifiers": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "strap",
+    "mode": "net",
+    "placement": "exterior",
+    "tpu": true,
+    "modifiers": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "hook_slot",
+    "mode": "net",
+    "placement": "exterior",
+    "tpu": true,
+    "modifiers": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "bolt",
+    "mode": "net",
+    "placement": "exterior",
+    "tpu": true,
+    "modifiers": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "dovetail",
+    "mode": "net",
+    "placement": "exterior",
+    "tpu": true,
+    "modifiers": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "materials",
+    "mode": "folded",
+    "tpu": false,
+    "modifiers": false,
+    "rigid_parts": 1,
+    "tpu_parts": 0,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "materials",
+    "mode": "folded",
+    "tpu": false,
+    "modifiers": true,
+    "rigid_parts": 1,
+    "tpu_parts": 0,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "materials",
+    "mode": "folded",
+    "tpu": true,
+    "modifiers": false,
+    "rigid_parts": 12,
+    "tpu_parts": 11,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "materials",
+    "mode": "folded",
+    "tpu": true,
+    "modifiers": true,
+    "rigid_parts": 12,
+    "tpu_parts": 11,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "materials",
+    "mode": "net",
+    "tpu": false,
+    "modifiers": false,
+    "rigid_parts": 1,
+    "tpu_parts": 0,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "materials",
+    "mode": "net",
+    "tpu": false,
+    "modifiers": true,
+    "rigid_parts": 1,
+    "tpu_parts": 0,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "materials",
+    "mode": "net",
+    "tpu": true,
+    "modifiers": false,
+    "rigid_parts": 12,
+    "tpu_parts": 11,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "materials",
+    "mode": "net",
+    "tpu": true,
+    "modifiers": true,
+    "rigid_parts": 12,
+    "tpu_parts": 11,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "snap",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "finger",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "pin",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "hook_slot",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "strap",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "bolt",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "dovetail",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "snap",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "finger",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "pin",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "hook_slot",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "strap",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "bolt",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "dovetail",
+    "cells": 1,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "snap",
+    "cells": 1,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "finger",
+    "cells": 1,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "pin",
+    "cells": 1,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "hook_slot",
+    "cells": 1,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "strap",
+    "cells": 1,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "bolt",
+    "cells": 1,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "dovetail",
+    "cells": 1,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "snap",
+    "cells": 1,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "finger",
+    "cells": 1,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "pin",
+    "cells": 1,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "hook_slot",
+    "cells": 1,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "strap",
+    "cells": 1,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "bolt",
+    "cells": 1,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "dovetail",
+    "cells": 1,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "snap",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "finger",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "pin",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "hook_slot",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "strap",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "bolt",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "dovetail",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "snap",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "finger",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "pin",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "hook_slot",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "strap",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "bolt",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "dovetail",
+    "cells": 2,
+    "mode": "folded",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "snap",
+    "cells": 2,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "finger",
+    "cells": 2,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "pin",
+    "cells": 2,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "hook_slot",
+    "cells": 2,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "strap",
+    "cells": 2,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "bolt",
+    "cells": 2,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "dovetail",
+    "cells": 2,
+    "mode": "net",
+    "placement": "interior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "snap",
+    "cells": 2,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "finger",
+    "cells": 2,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "pin",
+    "cells": 2,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "hook_slot",
+    "cells": 2,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "strap",
+    "cells": 2,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "bolt",
+    "cells": 2,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "dovetail",
+    "cells": 2,
+    "mode": "net",
+    "placement": "exterior",
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 1,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 1,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 1,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 1,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 1,
+    "mode": "net",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 1,
+    "mode": "net",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 1,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 1,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 2,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 2,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 2,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 2,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 2,
+    "mode": "net",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 2,
+    "mode": "net",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 2,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 2,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 3,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 3,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 3,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 3,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 3,
+    "mode": "net",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 3,
+    "mode": "net",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 3,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 3,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 4,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 4,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 4,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 4,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 4,
+    "mode": "net",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 4,
+    "mode": "net",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 4,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 4,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 5,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 5,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 5,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 5,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 5,
+    "mode": "net",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 5,
+    "mode": "net",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 5,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 5,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 6,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 6,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 6,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 6,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 6,
+    "mode": "net",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 6,
+    "mode": "net",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 6,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 6,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 8,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 8,
+    "mode": "folded",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 8,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 8,
+    "mode": "folded",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 8,
+    "mode": "net",
+    "placement": "interior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 8,
+    "mode": "net",
+    "placement": "interior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 8,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": false,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  },
+  {
+    "kind": "eyelets",
+    "count": 8,
+    "mode": "net",
+    "placement": "exterior",
+    "auto": true,
+    "outcome": "pass",
+    "onshape": "not executed",
+    "physical": "not tested"
+  }
+]
